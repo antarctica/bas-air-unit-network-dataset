@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!--suppress MarkdownUnresolvedLinkLabel -->
+<!-- pyml disable no-duplicate-heading,no-duplicate-header -->
 
 ## [Unreleased]
 
@@ -37,6 +38,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   [#236](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/236)
 * Publishing packages to GitLab package registry instead of PyPi
   [#238](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/238)
+* Updating documentation to reflect refactoring and align with other projects
+  [#237](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/237)
 
 ## [0.5.1] - 2024-12-11
 
@@ -291,3 +294,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   [#63](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/63)
 * Incorrect file names used in output directory
   [#66](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/66)
+<!-- pyml enable no-duplicate-heading,no-duplicate-header -->

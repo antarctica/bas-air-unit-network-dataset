@@ -1,7 +1,7 @@
 [project]
 name = "bas-air-unit-network-dataset"
 version = "0.5.1"
-description = "Utility to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit"
+description = "A Python library to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE.md"]
@@ -29,6 +29,7 @@ Repository = "https://github.com/antarctica/bas-air-unit-network-dataset"
 [dependency-groups]
 dev = [
     "dunamai>=1.26.5",
+    "pymarkdownlnt>=0.9.42",
     "ruff>=0.17.5",
     "taskipy>=1.14.1",
     "ty>=0.0.105",
@@ -45,7 +46,7 @@ publish-url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi"
 explicit = true
 
 [tool.taskipy.variables]
-# TODO: docs_targets = "docs/ README.md CHANGELOG.md"
+docs_targets = "docs/ README.md CHANGELOG.md"
 types_targets = "src/"
 targets = "src/ tests/"
 
@@ -55,6 +56,7 @@ build = { cmd = "uv build", help = "Build app package" }
 format = { cmd = "ruff format {targets}", help = "Format app", use_vars = true }
 lint = { cmd = "ruff check {targets}", help = "Lint app", use_vars = true }
 types = { cmd = "ty check {types_targets}", help = "Type check app", use_vars = true }
+markdown = { cmd = "pymarkdown scan --recurse {docs_targets}", help = "Lint docs", use_vars = true }
 prek = { cmd = "prek run --all-files", help = "Run pre-hooks hooks on all files using Prek" }
 audit = { cmd = "uv audit --frozen", help = "Check for insecure dependencies" }
 outdated = { cmd = "uv tree --all-groups --outdated --depth=1", help = "List outdated directed dependencies" }
@@ -141,6 +143,11 @@ ban-relative-imports = "all"
 # Ignore unused variadic argument, like *args and **kwargs.
 ignore-variadic-names = true
 
+[tool.pymarkdown]
+plugins.md013.line_length = 120
+plugins.md013.code_blocks = false
+plugins.md014.enabled = false
+extensions.markdown-extended-autolinks.enabled = true
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14"]

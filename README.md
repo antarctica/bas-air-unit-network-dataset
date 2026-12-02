@@ -1,141 +1,190 @@
 # BAS Air Unit Network Dataset
 
-Utility to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit.
+A Python library to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit.
 
 ## Overview
 
-**Note:** This project is focused on needs within the British Antarctic Survey. It has been open-sourced in case it is
-of interest to others. Some resources, indicated with a '🛡' or '🔒' symbol, can only be accessed by BAS staff or
-project members respectively. Contact the [Project Maintainer](#project-maintainer) to request access.
+Library to create outputs for a network of routes and waypoints forming the main travel network used by the British
+Antarctic Survey (BAS) Air Unit, in a variety of formats.
 
-### Purpose
+<!-- pyml disable md028 -->
+> [!NOTE]
+> This project is focused on needs within the British Antarctic Survey. It has been open-sourced in case parts are of
+> interest to others. Some resources, indicated with a '🛡' or '🔒' symbol, can only be accessed by BAS staff or
+> project members respectively. Contact the [Project Maintainer](#project-maintainer) to request access.
 
-To support the BAS Air Unit manage their network of routes and waypoints such that:
-
-* information is internally consistent, through defined structures and constraints
-* information is interoperable between different systems, through the use of open/standard formats
-* information is well described and sharable with other teams, through distribution as datasets (through the
-  [Ops Data Store 🛡](https://gitlab.data.bas.ac.uk/MAGIC/ops-data-store))
+> [!NOTE]
+> This project is further focused on the needs of the Air Unit and their main travel network, with outputs tailored to
+> Air Unit requirements, limitations and conventions.
+<!-- pyml enable md028 -->
 
 ### Background
 
-This project was developed in response to discussions and requests with the BAS Air Unit to review and simplify the
-process they used to manage their network of waypoints, and to ensure its future sustainability.
+This project was developed in response to discussions with the BAS Air Unit to simplify and ensure the sustainability
+of the process used to generate outputs of their network in the formats required for their navigation instruments and
+reference.
 
-BAS staff can read more about this background in this
-[GitLab issue 🛡](https://gitlab.data.bas.ac.uk/MAGIC/ops-support/-/issues/134).
+> [!TIP]
+> BAS staff can read more about this background in
+[MAGIC/ops-support#134 🛡](https://gitlab.data.bas.ac.uk/MAGIC/ops-support/-/issues/134).
 
 ### Limitations
 
 This service has a number of limitations, including:
 
 * the Air Unit Network utility does not support multiple, or additional, networks
-* the Air Unit Network utility does not require route names to follow the required naming convention
+* the Air Unit Network utility does not require route names to follow the required naming convention ⚠️
 * the Air Unit Network utility does not require waypoint identifiers to be unique across all waypoints
-* the Air Unit Network utility does not require waypoint comments to follow the required GPX comment structure
-* the Air Unit Network utility does not require waypoints within imported routes to be listed as standalone waypoints
-* comments for waypoints use an overly complex structure to support an ad-hoc serialisation format within GPX files
-* Unicode characters (such as emoji) are unsupported in route/waypoint names, comments, etc.
-
-Some or all of these limitations may be addressed in future improvements to this project. See the project
-[issue tracker 🛡](https://gitlab.data.bas.ac.uk/MAGIC/ops-data-store/-/issues) for details.
 
 ## Install
 
-```
-$ python -m pip install bas-air-unit-network-dataset
+This library requires:
+
+* Python 3.12+
+* `libxml2` and the `xmllint` binary available on your `$PATH`, for validating FPL outputs
+* `weasyprint` [Dependencies](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation), for
+   generating PDF outputs
+
+To install this package via `uv` via a GitLab Python package index:
+
+```text
+% uv add bas-air-unit-network-dataset --index-url="https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
 ```
 
 ## Usage
 
-### Loading features from GPX files
+This library is intended for use within other applications rather than as a standalone utility.
 
-If loading waypoints and routes from a GPX file, these requirements must be met in addition to the constraints from the
-[Information Model](IMPLEMENTATION.md#information-model):
+Functionality is exposed through the `bas_air_unit_network_dataset.networks.bas_air_unit_main.BasAirUnitMainNetwork`
+[Network](/docs/networks.md) class, which accepts a list of [Waypoints](/docs/data-model.md#waypoints),
+[Routes](/docs/data-model.md#routes), a last data update date, and an output path. Class methods dump combinations of
+waypoint and route features to files in [Supported Formats](/docs/formats.md#supported-formats) into the output path.
 
-- the GPX comment field should consist of 8 elements, in the order below, separated with a vertical bar (`|`):
-  - *name*: a full, or formal name for the waypoint (maximum 17 characters)
-  - *co-located with*: name of a related depot, instrument and/or other feature - use `N/A` if not applicable
-  - *last accessed at*: date waypoint was last accessed in the form `YYYY-MM-DD` - use `N/A` if unvisited
-  - *last accessed by*: pilot that that last accessed waypoint - use `N/A` if unvisited
-  - *fuel*: amount of fuel at a waypoint, as a positive whole number - use `N/A` if not applicable
-  - *elevation_ft*: elevation at waypoint, as a positive whole number - use `N/A` if not applicable
-  - *comment*: any other information - use `N/A` if not applicable
-  - *category*: a grouping value - use `N/A` if not applicable
+> [!TIP]
+> Input waypoints and routes are intended to come from GeoJSON feature collections. Expected properties are defined in
+> [Base Models](/docs/data-model.md), which can also load from GeoJSON features.
 
-For example (a co-located, previously visited, waypoint with a full name, additional information and a category):
+### Example
 
-* identifier: `ALPHA`
-* comment: `Alpha 001 | Dog | 2014-12-24 | CW | 10 | 130 | Bring treats. | Animals`
+For a minimal network of one waypoint used in one route, with required properties only:
 
-For example (a standalone, unvisited, waypoint with no full/formal name or additional information):
+```python
+import json
+from datetime import date
+from pathlib import Path
 
-* identifier: `BRAVO`
-* comment: `N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A`
+import geojson
 
-**Note:** Only the 'name' in a comment will be included in FPL waypoints.
+from bas_air_unit_network_dataset.models.base.route import Route
+from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
+from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
 
-### Creating outputs
+# 1. Simulate data
 
-See the [`tests/create_outputs.py`](tests/create_outputs.py) for an example of converting a set of input waypoints and
-routes into output formats, creating an [Output Directory](#output-directory), using an instance of the
-`MainAirUnitNetwork` class.
+waypoints_data = {
+    "features": [
+        {
+            "geometry": {"coordinates": [-75.19043, -70.830248], "type": "Point"},
+            "properties": {"identifier": "A"},
+            "type": "Feature",
+        }
+    ],
+    "type": "FeatureCollection",
+}
+routes_data = {
+    "features": [
+        {
+            "geometry": {
+                "coordinates": [
+                    waypoints_data["features"][0]["geometry"]["coordinates"],
+                    waypoints_data["features"][0]["geometry"]["coordinates"],
+                ],
+                "type": "LineString",
+            },
+            "properties": {"identifier": "01_A_TO_A"},
+            "type": "Feature",
+        }
+    ],
+    "type": "FeatureCollection",
+}
+waypoints_raw = json.dumps(waypoints_data)
+routes_raw = json.dumps(routes_data)
+updated_at_raw = "2026-11-23"
 
-The `Network` class (on which the `MainAirUnitNetwork` class is based) includes a built-in method for loading features
-from a GPX file (used in the example above). To load data from other data sources, construct `Waypoint` and `Route`
-features directly and add to a `Network` object.
+# 2. load data, as GeoJSON, then as waypoint and route base models
 
-### Output directory
+waypoints_geojson = geojson.loads(waypoints_raw)
+routes_geojson = geojson.loads(routes_raw)
+waypoints = [Waypoint.loads_feature(wp) for wp in waypoints_geojson.features]
+routes = [Route.loads_feature(feature=r, reference_waypoints=waypoints) for r in routes_geojson.features]
 
-When using the `MainAirUnitNetwork` class from this project to process waypoints and routes, an output directory
-similar to the example below will be created:
+# 3. Create network instance with loaded data
 
+network = BasAirUnitMainNetwork(
+    update_at=date.fromisoformat(updated_at_raw), output_path=Path("out"), waypoints=waypoints, routes=routes
+)
+print(network.display())
+
+# 4. Generate outputs
+network.dump_waypoints_csv()
+network.dump_network_gpx()
+network.dump_waypoints_fpl()
+network.dump_routes_fpl()
+network.dump_waypoints_report_pdf()
 ```
-/path/to/output/directory
+
+This will create as outputs:
+
+```text
+out/
 ├── CSV
-│   ├── 00_WAYPOINTS_DDM_2023_12_03.csv
-│   └── 00_WAYPOINTS_DD_2023_12_03.csv
+│  ├── 00_WAYPOINTS_DDM_2026_11_23.csv
+│  └── 00_WAYPOINTS_DD_2026_11_23.csv
 ├── FPL
-│   ├── 00_NETWORK_2023_12_03.fpl
-│   ├── 01_BRAVO_TO_ALPHA.fpl
-│   ├── 02_BRAVO_TO_BRAVO.fpl
-│   └── 03_BRAVO_TO_LIMA.fpl
+│  ├── 00_WAYPOINTS_2026_11_23.fpl
+│  └── 01_A_TO_A.fpl
 ├── GPX
-│   ├── 00_NETWORK_2023_12_03.gpx
+│  └── 00_NETWORK_2026_11_23.gpx
 └── PDF
-    └── 00_WAYPOINTS_2023_12_03.pdf
+   └── 00_WAYPOINTS_2026_11_23.pdf
+
+5 directories, 6 files
 ```
-
-#### Access control
-
-The Air Unit Network utility does not include access control. If needed, access controls should be applied to the
-output directory, as is the case for the [Ops Data Store 🛡](https://gitlab.data.bas.ac.uk/MAGIC/ops-data-store) for
-example.
 
 ## Implementation
 
-See [Implementation](IMPLEMENTATION.md) documentation.
+See [Data Model](/docs/data-model.md) and [Formats](/docs/formats.md) documentation.
 
 ## Developing
 
-See [Developing](DEVELOPING.md) documentation.
+See [Development](/docs/dev.md) documentation.
 
 ## Releases
 
-- [all releases 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases)
-- [latest release 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases/permalink/latest)
-- [PyPi](https://pypi.org/project/bas-air-unit-network-dataset/)
+* [all releases 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases)
+* [latest release 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases/permalink/latest)
+
+## Related projects
+
+Key related projects:
+
+* [Operations GIS 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/operations/operations-gis)
+* [Lantern 🏮 (🛡)️](https://gitlab.data.bas.ac.uk/MAGIC/lantern)
 
 ## Project maintainer
 
-British Antarctic Survey ([BAS](https://www.bas.ac.uk)) Mapping and Geographic Information Centre
-([MAGIC](https://www.bas.ac.uk/teams/magic)). Contact [magic@bas.ac.uk](mailto:magic@bas.ac.uk).
+Mapping and Geographic Information Centre ([MAGIC](https://www.bas.ac.uk/teams/magic)), British Antarctic Survey
+([BAS](https://www.bas.ac.uk)).
 
-The project lead is [@felnne](https://www.bas.ac.uk/profile/felnne).
+Project lead: [@felnne](https://www.bas.ac.uk/profile/felnne).
 
-## License
+## Data protection
 
-Copyright (c) 2022 - 2024 UK Research and Innovation (UKRI), British Antarctic Survey (BAS).
+A Data Protection Impact Assessment (DPIA) is not in place for this project.
+
+## Licence
+
+Copyright (c) 2022-2026 UK Research and Innovation (UKRI), British Antarctic Survey (BAS).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
