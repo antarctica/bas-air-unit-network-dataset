@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   [#238](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/238)
 * Updating documentation to reflect refactoring and align with other projects
   [#237](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/237)
+* Simplified test network inputs and aligning script with tasks
+  [#243](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/243)
 
 ## [0.5.1] - 2024-12-11
 
