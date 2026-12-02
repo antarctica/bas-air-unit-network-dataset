@@ -145,7 +145,7 @@ class BasAirUnitMainNetwork(Network):
             fpl = Fpl(route=FplRoute.loads(route=route, index=flight_plan_index))
             fpl.validate()
 
-            file_name = f"{str(flight_plan_index).zfill(2)}_{route.first_waypoint.waypoint.identifier.upper()}_TO_{route.last_waypoint.waypoint.identifier.upper()}.fpl"
+            file_name = f"{str(flight_plan_index).zfill(2)}_{route.first_waypoint.identifier.upper()}_TO_{route.last_waypoint.identifier.upper()}.fpl"
             with base_path.joinpath(file_name).open(mode="w") as f:
                 f.write(fpl.dumps().decode())
 

@@ -114,9 +114,8 @@ Route waypoints:
 Python dataclasses implementing the [Waypoint](#waypoints) (`waypoint.Waypoint`) and [Route](#routes) (`route.Route`)
 entities are available as base models.
 
-> [!NOTE]
-> To support the many-to-many relationship between waypoints and routes, an additional *Route Waypoint*
-> (`route_waypoint.RouteWaypoint`) join model is provided.
+The `Route` class contains an ordered list of `Waypoint` instances, with multiple routes able to contain the same
+waypoints (including multiple times within the same route).
 
 These dataclasses include:
 

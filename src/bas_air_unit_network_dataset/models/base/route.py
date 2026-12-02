@@ -3,8 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Self
 
-from bas_air_unit_network_dataset.models.base.route_waypoint import RouteWaypoint
-
 if TYPE_CHECKING:
     from geojson import Feature
     from geojson.geometry import LineString
@@ -17,8 +15,8 @@ class Route:
     """
     A known, planned, path between an origin and destination location.
 
-    Routes are containers or namespaces identifying a path that has been pre-planned. Each route has a name and a list
-    of RouteWaypoint instances representing the locations that make up its path.
+    Routes are containers or namespaces identifying a path that has been pre-planned. Each route has a name and an
+    ordered list of Waypoint instances representing the locations that make up its path.
 
     Routes are templates of paths that can then be followed in a particular journey, each forming a track (and are a
     distinct concept not represented by this library). Routes typically represent regularly travelled paths but this
@@ -38,7 +36,7 @@ class Route:
     """
 
     name: str
-    waypoints: list[RouteWaypoint] = field(default_factory=list)
+    waypoints: list[Waypoint] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         """Post-initialisation validation and processing."""
@@ -48,8 +46,8 @@ class Route:
 
     def __repr__(self) -> str:
         """String representation."""
-        start = self.first_waypoint.waypoint.identifier.ljust(6)
-        end = self.last_waypoint.waypoint.identifier.ljust(6)
+        start = self.first_waypoint.identifier.ljust(6)
+        end = self.last_waypoint.identifier.ljust(6)
 
         return f"<Route {self.name.ljust(10, '_')} :- {len(self.waypoints)} waypoints, Start/End: {start} / {end}>"
 
@@ -58,12 +56,12 @@ class Route:
         return len(self.waypoints)
 
     @property
-    def first_waypoint(self) -> RouteWaypoint:
+    def first_waypoint(self) -> Waypoint:
         """First waypoint in route."""
         return self.waypoints[0]
 
     @property
-    def last_waypoint(self) -> RouteWaypoint:
+    def last_waypoint(self) -> Waypoint:
         """
         Last waypoint in route.
 
@@ -73,7 +71,7 @@ class Route:
         return self.waypoints[-1]
 
     @staticmethod
-    def _resolve_waypoints(geom: LineString, waypoints: list[Waypoint]) -> list[RouteWaypoint]:
+    def _resolve_waypoints(geom: LineString, waypoints: list[Waypoint]) -> list[Waypoint]:
         """
         Determine waypoints within a route based on waypoint coordinates.
 
@@ -84,12 +82,7 @@ class Route:
         - not overlap
         """
         _index: dict[tuple[float, float], Waypoint] = {(wp.geometry.x, wp.geometry.y): wp for wp in waypoints}
-        route = []
-        for node in geom.coordinates:
-            wp = _index[(node[0], node[1])]
-            route.append(RouteWaypoint(waypoint=wp))
-
-        return route
+        return [_index[(node[0], node[1])] for node in geom.coordinates]
 
     @classmethod
     def loads_feature(cls, feature: Feature, reference_waypoints: list[Waypoint]) -> Self:
