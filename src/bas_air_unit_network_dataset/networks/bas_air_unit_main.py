@@ -100,7 +100,8 @@ class BasAirUnitMainNetwork(Network):
         gpx.routes = [GpxRoute.loads(r).dumps() for r in self._routes]
 
         with path.open(mode="w") as f:
-            f.write(gpx.to_xml())
+            # include trailing newline for comparison with reference outputs
+            f.write(gpx.to_xml().rstrip("\n") + "\n")
 
     def dump_waypoints_fpl(self) -> None:
         """
