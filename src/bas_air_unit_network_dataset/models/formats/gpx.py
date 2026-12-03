@@ -35,14 +35,15 @@ class Waypoint:
         """
         Build an XML element for a GPX waypoint.
 
-        Includes identity, geometry and optional comment.
+        Includes identity, geometry and optional name and comment.
         """
-        waypoint = GPXWaypoint(
-            latitude=self.latitude, longitude=self.longitude, name=self.identifier, comment=self.comment
+        return GPXWaypoint(
+            latitude=self.latitude,
+            longitude=self.longitude,
+            name=self.identifier,
+            description=self.name,
+            comment=self.comment,
         )
-        if self.name:
-            waypoint.description = self.name
-        return waypoint
 
 
 @dataclass
@@ -50,20 +51,20 @@ class RouteWaypoint:
     """Route waypoint for use in a GPX document."""
 
     waypoint: Waypoint
-    comment: str | None = "-"
 
     @classmethod
     def loads(cls, waypoint: BaseWaypoint) -> Self:
         """Load a base waypoint as a GPX route waypoint."""
-        return cls(waypoint=Waypoint.loads(waypoint), comment=waypoint.comment)
+        return cls(waypoint=Waypoint.loads(waypoint))
 
     def dumps(self) -> GPXRoutePoint:
         """Build an XML element for a GPX route waypoint."""
         return GPXRoutePoint(
-            name=self.waypoint.identifier,
-            longitude=self.waypoint.longitude,
             latitude=self.waypoint.latitude,
-            comment=self.comment,
+            longitude=self.waypoint.longitude,
+            name=self.waypoint.identifier,
+            description=self.waypoint.name,
+            comment=self.waypoint.comment,
         )
 
 
