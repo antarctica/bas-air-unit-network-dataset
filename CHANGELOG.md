@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Pre-commit hook via `prek`
   [#236](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/236)
 
+### Fixed
+
+* Including PDF outputs in test comparisons
+  [#245](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/245)
+
 ### Changed
 
 * Switching from Poetry to UV for Python environment and dependencies management, and build system

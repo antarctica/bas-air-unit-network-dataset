@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import geojson
@@ -23,9 +23,9 @@ def _split_geojson(source: Path) -> tuple[FeatureCollection, FeatureCollection]:
     return waypoints, routes
 
 
-def _run(input_path: Path, output_path: Path) -> None:
+def run(input_path: Path, output_path: Path, updated_date: date | None = None) -> None:
     """Create outputs."""
-    updated_at = datetime.now(tz=UTC).date()
+    updated_at = updated_date or datetime.now(tz=UTC).date()
     waypoint_features, route_features = _split_geojson(input_path)
 
     waypoints = [Waypoint.loads_feature(wp) for wp in waypoint_features.features]
@@ -48,7 +48,7 @@ def main() -> None:
     print(f"{input_path.resolve() =}")
     print(f"{output_path.resolve() =}")
 
-    _run(input_path=input_path, output_path=output_path)
+    run(input_path=input_path, output_path=output_path)
     print("\nOutput files:")
     for path in output_path.glob("**/*"):
         print(path.resolve())

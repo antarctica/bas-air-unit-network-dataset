@@ -154,8 +154,27 @@ format agnostic.
 
 A GeoJSON version of the test network is available as an input for tests.
 
-> [!TIP]
-> Run the `test-inputs` [Development Task](#development-tasks) to regenerate this GeoJSON input from the source JSON.
+Run the `test-inputs` [Development Task](#development-tasks) to regenerate this GeoJSON input from the source JSON.
+
+Run the `test-compare` [Development Task](#development-tasks) to compare outputs against reference outputs.
+
+<!-- pyml disable md028 -->
+> [!NOTE]
+> Ensure `SOURCE_DATE_EPOCH=0` is set as a environment variable when running the `test-compare` task to accurately
+> compare PDF outputs.
+
+> [!NOTE]
+> PDF files contain fonts that are sensitive to each platform. To account for this a separate reference file is
+> compared against captured from a previous (and initially failing) CI run.
+<!-- pyml disable md028 -->
+
+If the reference PDF file changes:
+
+- update the call to the `run()` method in `tests/create_outputs.py` script to temporarily set a fixed update date
+- trigger CI which will initially fail (as its comparing against the old reference file)
+- capture the artefacts from the failed job
+- extract the PDF and save as an update reference file if correct
+- reverse the changes to the `tests/create_outputs.py` script
 
 ### Continuous Integration
 

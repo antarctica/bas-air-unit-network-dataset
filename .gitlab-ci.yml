@@ -49,7 +49,9 @@ test:
     - *before_script_python
   script:
     - uv run python tests/create_outputs.py
-    - $TASK_BIN test-compare
+    - uv run python tests/compare_outputs.py
+  variables:
+    SOURCE_DATE_EPOCH: '0'
   artifacts:
     when: always
     paths:
