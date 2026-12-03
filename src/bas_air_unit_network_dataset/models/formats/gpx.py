@@ -7,7 +7,6 @@ from gpxpy.gpx import GPXRoute, GPXRoutePoint, GPXWaypoint
 
 if TYPE_CHECKING:
     from bas_air_unit_network_dataset.models.base.route import Route as BaseRoute
-    from bas_air_unit_network_dataset.models.base.route_waypoint import RouteWaypoint as BaseRouteWaypoint
     from bas_air_unit_network_dataset.models.base.waypoint import Waypoint as BaseWaypoint
 
 
@@ -54,9 +53,9 @@ class RouteWaypoint:
     comment: str | None = "-"
 
     @classmethod
-    def loads(cls, route_waypoint: BaseRouteWaypoint) -> Self:
-        """Load a base route waypoint as a GPX route waypoint."""
-        return cls(waypoint=Waypoint.loads(route_waypoint.waypoint), comment=route_waypoint.waypoint.comment)
+    def loads(cls, waypoint: BaseWaypoint) -> Self:
+        """Load a base waypoint as a GPX route waypoint."""
+        return cls(waypoint=Waypoint.loads(waypoint), comment=waypoint.comment)
 
     def dumps(self) -> GPXRoutePoint:
         """Build an XML element for a GPX route waypoint."""
@@ -78,7 +77,7 @@ class Route:
     @classmethod
     def loads(cls, route: BaseRoute) -> Self:
         """Load a base route as a GPX route."""
-        return cls(name=route.name, waypoints=[RouteWaypoint.loads(rw) for rw in route.waypoints])
+        return cls(name=route.name, waypoints=[RouteWaypoint.loads(waypoint) for waypoint in route.waypoints])
 
     def dumps(self) -> GPXRoute:
         """Build an XML element for a GPX route, including rout waypoints."""

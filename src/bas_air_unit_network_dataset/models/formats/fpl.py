@@ -11,7 +11,6 @@ from bas_air_unit_network_dataset.exporters.fpl.utils import upper_alphanumeric_
 
 if TYPE_CHECKING:
     from bas_air_unit_network_dataset.models.base.route import Route as BaseRoute
-    from bas_air_unit_network_dataset.models.base.route_waypoint import RouteWaypoint as BaseRouteWaypoint
     from bas_air_unit_network_dataset.models.base.waypoint import Waypoint as BaseWaypoint
 
 
@@ -216,7 +215,7 @@ class RouteWaypoint:
     """
     FPL route waypoint.
 
-    Representation of a base route waypoint within a FPL document.
+    Representation of a waypoint used in a route within an FPL document.
 
     Waypoint identifiers are references to a set of waypoints defined separately and taken at face value.
     """
@@ -233,15 +232,13 @@ class RouteWaypoint:
         self.country_code = Waypoint.process_country_code(self.country_code)
 
     @classmethod
-    def loads(cls, route_waypoint: BaseRouteWaypoint) -> Self:
+    def loads(cls, waypoint: BaseWaypoint) -> Self:
         """
-        Load a base route waypoint as an FPL route waypoint.
+        Load a base waypoint as an FPL route waypoint.
 
         FPL waypoint type and country codes are hard-coded.
         """
-        return cls(
-            waypoint_identifier=route_waypoint.waypoint.identifier, type_=WaypointType.USER_WAYPOINT, country_code="__"
-        )
+        return cls(waypoint_identifier=waypoint.identifier, type_=WaypointType.USER_WAYPOINT, country_code="__")
 
     def dumps(self) -> Element:
         """Build an XML element for a FPL route waypoint."""
@@ -293,7 +290,7 @@ class Route:
     Waypoints
     ---------
 
-    See the base RoutePoint class for more information.
+    See the base Route class for more information.
 
     FPL routes may contain up to 3,000 waypoints. Where there are more a ValueError will be raised.
     """
@@ -334,7 +331,7 @@ class Route:
         return cls(
             name=route.name,
             index=index,
-            waypoints=[RouteWaypoint.loads(rw) for rw in route.waypoints],
+            waypoints=[RouteWaypoint.loads(waypoint) for waypoint in route.waypoints],
         )
 
     def dumps(self) -> Element:
