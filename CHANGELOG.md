@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+* Custom 'creator' attribute in GPX outputs
+  [#29](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/29)
+
 ### Fixed
 
 * Adding runtime check for `xmllint` dependency for FPL file validation

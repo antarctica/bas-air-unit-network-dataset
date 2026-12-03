@@ -28,6 +28,11 @@ class Network:
         """String representation."""
         return f"<Network : {len(self._waypoints)} Waypoints - {len(self._routes)} Routes>"
 
+    @property
+    def _gpx_creator(self) -> str:
+        """Custom GPX creator based on package."""
+        return "BAS AirNet"
+
     def display(self) -> str:
         """Information about a network."""
         waypoints_zfill = len(str(len(self._waypoints)))
