@@ -52,8 +52,8 @@ class Waypoint:
             longitude_dd=waypoint.geometry.x,
             last_accessed_at=waypoint.last_accessed_at.isoformat() if waypoint.last_accessed_at else None,
             last_accessed_by=waypoint.last_accessed_by,
-            fuel=str(waypoint.fuel) if waypoint.fuel else None,
-            elevation_ft=str(waypoint.elevation_ft) if waypoint.elevation_ft else None,
+            fuel=str(waypoint.fuel) if waypoint.fuel is not None else None,
+            elevation_ft=str(waypoint.elevation_ft) if waypoint.elevation_ft is not None else None,
             comment=waypoint.comment,
             category=waypoint.category,
         )
