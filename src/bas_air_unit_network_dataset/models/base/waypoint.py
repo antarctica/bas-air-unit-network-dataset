@@ -66,6 +66,9 @@ class Waypoint:
             msg = "Latitude must be between -90 and +90."
             raise ValueError(msg) from None
 
+        if not self.identifier:
+            msg = "Identifier must be set."
+            raise ValueError(msg) from None
         if len(self.identifier) > self._identifier_max_length:
             msg = f"Identifiers must be {self._identifier_max_length} characters or less. {self.identifier!r} is {len(self.identifier)}."
             raise ValueError(msg) from None
