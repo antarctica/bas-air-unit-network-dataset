@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   [#243](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/243)
 * Simplifying data model by removing RouteWaypoint concept
   [#244](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/244)
+* Rebuilding and simplifying data model and Python dataclasses to match current requirements
+  [#223](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/223)
 
 ## [0.5.1] - 2024-12-11
 
