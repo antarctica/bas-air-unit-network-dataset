@@ -74,15 +74,10 @@ Limitations:
 
 Generated using the third-party `gpxpy` package.
 
-Notes:
-
-* GPX outputs are validated against the GPX XSD schema automatically
-
 Limitations:
 
 * GPX metadata fields (author, last updated, etc.) are not populated
-* the GPX comment field is set to the waypoint name property only, as GPS devices used by the Air Unit only support
-  comments of upto 16 characters
+* GPX outputs are not validated
 
 ## FPL
 
