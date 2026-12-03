@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import subprocess
 from importlib.resources import path as resource_path
 from pathlib import Path
@@ -48,6 +49,13 @@ class Fpl:
     """
 
     ns = Namespaces()
+
+    @staticmethod
+    def _check_xmllint_available() -> None:
+        """Raise an error if the external xmllint validator is unavailable."""
+        if shutil.which("xmllint") is None:
+            msg = "Cannot load xmllint for FPL outputs validation."
+            raise RuntimeError(msg)
 
     def __init__(self, waypoints: list[Waypoint] | None = None, route: Route | None = None) -> None:
         """Create FPL, with either a set of waypoints (type 1 files) or a route (type 2)."""
@@ -121,3 +129,6 @@ class Fpl:
             except subprocess.CalledProcessError as e:
                 msg = f"Record validation failed: {e.stderr.decode()}"
                 raise RuntimeError(msg) from e
+
+
+Fpl._check_xmllint_available()
