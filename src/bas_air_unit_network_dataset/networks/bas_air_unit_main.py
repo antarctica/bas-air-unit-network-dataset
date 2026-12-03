@@ -96,6 +96,7 @@ class BasAirUnitMainNetwork(Network):
         path.parent.mkdir(parents=True, exist_ok=True)
 
         gpx = GPX()
+        gpx.creator = self._gpx_creator
         gpx.waypoints = [GpxWaypoint.loads(wp).dumps() for wp in self._waypoints]
         gpx.routes = [GpxRoute.loads(r).dumps() for r in self._routes]
 
