@@ -51,6 +51,21 @@ To install this package via `uv` via a GitLab Python package index:
 % uv add bas-air-unit-network-dataset --index-url="https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
 ```
 
+You may need to pin this package to this index if you are using multiple custom indexes:
+
+```toml
+dependencies = [
+    "bas-air-unit-network-dataset>=0.6.0",
+]
+
+[[tool.uv.index]]
+name = "airnet"
+url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
+
+[tool.uv.sources]
+bas-air-unit-network-dataset = { index = "airnet" }
+```
+
 ## Usage
 
 This library is intended for use within other applications rather than as a standalone utility.
@@ -123,7 +138,7 @@ routes = [Route.loads_feature(feature=r, reference_waypoints=waypoints) for r in
 network = BasAirUnitMainNetwork(
     update_at=date.fromisoformat(updated_at_raw), output_path=Path("out"), waypoints=waypoints, routes=routes
 )
-print(network.display())
+print(network.summary())
 
 # 4. Generate outputs
 network.dump_waypoints_csv()

@@ -14,11 +14,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 * Custom 'creator' attribute in GPX outputs
   [#29](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/29)
+* Route titles and descriptions for use in metadata record distribution options
+  [#241](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/241)
+* Logging within main network
+  [#240](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/240)
 
 ### Fixed
 
 * Adding runtime check for `xmllint` dependency for FPL file validation
   [#170](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/170)
+* Aligning test network with conventions and properties used in the real network
+  [#169](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/169)
 * Unstable PDF comparisons
   [#250](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/250)
 

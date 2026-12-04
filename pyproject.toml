@@ -29,6 +29,7 @@ Repository = "https://github.com/antarctica/bas-air-unit-network-dataset"
 [dependency-groups]
 dev = [
     "dunamai>=1.26.5",
+    "lantern>=0.16.0",
     "pymarkdownlnt>=0.9.42",
     "ruff>=0.17.5",
     "taskipy>=1.14.1",
@@ -37,7 +38,7 @@ dev = [
 ]
 
 [tool.uv.exclude-newer-package]
-# intentionally empty
+lantern = false  # GitLab hosted packages don't support publish times
 
 [[tool.uv.index]]
 name = "self"
@@ -45,10 +46,17 @@ url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
 publish-url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi"
 explicit = true
 
+[[tool.uv.index]]
+name = "lantern"
+url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple"
+
+[tool.uv.sources]
+lantern = { index = "lantern" }
+
 [tool.taskipy.variables]
 docs_targets = "docs/ README.md CHANGELOG.md"
 types_targets = "src/"
-targets = "src/ tests/"
+targets = "src/ tasks/ tests/"
 
 [tool.taskipy.tasks]
 # generic dev
@@ -64,7 +72,7 @@ outdated = { cmd = "uv tree --all-groups --outdated --depth=1", help = "List out
 release = { cmd = "python -m tasks.release", help = "Prepapre app release" }
 version = { cmd = "uv version", help = "Show app version" }
 test-outputs = { cmd = "echo '!! run `uv run python tests/create_outputs.py` (taskipy cannot load PDF libs)'", help = "Generate outputs for test network" }
-test-compare = { cmd = "echo '!! run `SOURCE_DATE_EPOCH=0 uv run python tests/compare_outputs.py` (taskipy cannot load PDF libs)", help = "Compare temporary outputs against known test references." }
+test-compare = { cmd = "echo '!! run `uv run python tests/compare_outputs.py` (taskipy cannot load PDF libs)", help = "Compare temporary outputs against known test references." }
 test-inputs = { cmd = "python tests/create_inputs.py", help = "Generate test network GeoJSON from canonical JSON source."}
 
 [tool.ruff]

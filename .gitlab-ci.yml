@@ -31,6 +31,8 @@ image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
 .before_script_python: &before_script_python
   # setup OS packages
   - apt-get update && apt-get install -y tree libxml2-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+  # setup quickxor C extension dependencies
+  - apt-get update && apt-get install -y --no-install-recommends build-essential
 
   # setup UV
   - uv --version

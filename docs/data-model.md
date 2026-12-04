@@ -35,6 +35,7 @@ Geometries:
 
 * MUST consist of a longitude (X) and latitude (Y) coordinate (2D point)
 * MUST be expressed in decimal degrees using the EPSG:4326 projection
+* MUST be unique across all waypoints
 
 ### Waypoint name
 
@@ -78,12 +79,12 @@ If specified, elevation:
 Features representing formally defined, frequently travelled, paths between two or more Waypoints, as opposed to ad-hoc
 paths. A route MUST contain one or more [Waypoints](#waypoints).
 
-For example: *Rothera* to *Fossil Bluff*.
+For example: 'ROTHERA TO FOSSIL BLUFF'.
 
 <!-- pyml disable md013 -->
 | Property          | Name      | Type                      | Occurrence | Length | Description           | Example                      |
 |-------------------|------------------|-------------------------------------|------------|-----------|----------------------------|------------------------------------------|
-| `name`            | Name      | String                    | 1          | 1 - .. | Name or reference     | '01_ALPHA_TO_BRAVO'          |
+| `name`            | Name      | String                    | 1          | 1-25 | Name or reference     | '01 ALPHA TO BRAVO'          |
 | `geometry`         | Geometry         | Geometry (2D Linestring, EPSG:4326) | 1          | 1      | Ordered set of coordinates | 'SRID=4326;LINESTRING((-75.014648 -69.915214),...)' |
 | `waypoints`       | Waypoints | List of Waypoint entities | 1        | 1..*      | Sequence of Waypoints | -                            |
 <!-- pyml enable md013 -->
@@ -92,6 +93,7 @@ For example: *Rothera* to *Fossil Bluff*.
 
 Names:
 
+* MUST be between 1 and 25 uppercase alphanumeric or space characters (A-Z, 0-9, ' ')
 * MUST start with a zero padded flight plan number between 1 and 98, separated by a space from other name elements
 * MUST be unique across all routes
 
