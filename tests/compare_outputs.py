@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import subprocess
 from datetime import date
@@ -6,7 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from create_outputs import run
+from create_outputs import init_logging, run
 
 
 def _sha256sum(path: Path) -> str:
@@ -98,21 +99,23 @@ def _compare_outputs_with_reference(reference_paths: list[Path], comparison_path
     print("✅ All outputs match reference versions.")
 
 
-def _generate_network(input_path: Path, output_path: Path, reference_date: date) -> None:
+def _generate_network(logger: logging.Logger, input_path: Path, output_path: Path, reference_date: date) -> None:
     """
     Generate outputs to compare against known references.
 
     A fixed date is used to ensure comparison between date based file names and where outputs contain references to
     the last update date.
     """
-    run(input_path=input_path, output_path=output_path, updated_date=reference_date)
+    run(logger=logger, input_path=input_path, output_path=output_path, updated_date=reference_date)
 
 
-def _run(reference_path: Path, reference_date: date, input_path: Path, output_path: Path) -> None:
+def _run(
+    logger: logging.Logger, reference_path: Path, reference_date: date, input_path: Path, output_path: Path
+) -> None:
     reference_paths = _make_paths(base_path=reference_path.resolve(), date_=reference_date)
     outputs_paths = _make_paths(base_path=output_path.resolve(), date_=reference_date)
 
-    _generate_network(input_path=input_path, output_path=output_path, reference_date=reference_date)
+    _generate_network(logger=logger, input_path=input_path, output_path=output_path, reference_date=reference_date)
 
     _check_for_unexpected_paths(expected_paths=reference_paths, search_path=reference_path.resolve())
     _check_for_unexpected_paths(expected_paths=outputs_paths, search_path=output_path.resolve())
@@ -133,6 +136,7 @@ def main() -> None:
 
     Generates temporary set of outputs with the same updated date as known references to allow for comparisons.
     """
+    logger = init_logging(logging.INFO)
     base_path = Path(__file__).parent
     input_path = base_path / "resources" / "test-network" / "test-network.geojson"
     test_network = base_path / "resources/test-network"
@@ -153,7 +157,11 @@ def main() -> None:
         print(f"{output_path.resolve() =}")
 
         _run(
-            reference_path=reference_path, reference_date=reference_date, input_path=input_path, output_path=output_path
+            logger=logger,
+            reference_path=reference_path,
+            reference_date=reference_date,
+            input_path=input_path,
+            output_path=output_path,
         )
 
 

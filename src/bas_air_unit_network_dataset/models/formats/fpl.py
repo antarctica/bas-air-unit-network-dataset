@@ -307,7 +307,7 @@ class Route:
     _ns = Namespaces()
     _max_name_length: ClassVar[int] = 25
     _min_index_count: ClassVar[int] = 1
-    _max_index_count: ClassVar[int] = 98
+    max_index_count: ClassVar[int] = 98
     _max_route_waypoints: ClassVar[int] = 3_000
 
     name: str
@@ -320,8 +320,8 @@ class Route:
             raise ValueError(msg)
         self.name = upper_alphanumeric_space_only(self.name)
 
-        if not self._min_index_count <= self.index <= self._max_index_count:
-            msg = f"Index must be between {self._min_index_count} and {self._max_index_count} inclusive."
+        if not self._min_index_count <= self.index <= self.max_index_count:
+            msg = f"Index must be between {self._min_index_count} and {self.max_index_count} inclusive."
             raise ValueError(msg)
 
         if len(self.waypoints) > self._max_route_waypoints:

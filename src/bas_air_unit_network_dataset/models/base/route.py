@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 
 if TYPE_CHECKING:
     from geojson import Feature
@@ -35,11 +35,17 @@ class Route:
     See the 'Information Model' section of the library README for more information.
     """
 
+    _name_max_length: ClassVar[int] = 25
+
     name: str
     waypoints: list[Waypoint] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         """Post-initialisation validation and processing."""
+        if len(self.name) > self._name_max_length:
+            msg = f"Names must be {self._name_max_length} characters or less. {self.name!r} is {len(self.name)}."
+            raise ValueError(msg) from None
+
         if len(self.waypoints) < 1:
             msg = "Routes must contain at least one waypoint."
             raise ValueError(msg) from None
@@ -49,7 +55,7 @@ class Route:
         start = self.first_waypoint.identifier.ljust(6)
         end = self.last_waypoint.identifier.ljust(6)
 
-        return f"<Route {self.name.ljust(10, '_')} :- {len(self.waypoints)} waypoints, Start/End: {start} / {end}>"
+        return f"<Route {self.name.ljust(25, '_')} :- {len(self.waypoints)} waypoints, Start/End: {start} / {end}>"
 
     def __len__(self) -> int:
         """Waypoints in route."""
@@ -62,12 +68,7 @@ class Route:
 
     @property
     def last_waypoint(self) -> Waypoint:
-        """
-        Last waypoint in route.
-
-        Routes may consist of a single waypoint, in which case this property will return the same waypoint as
-        `first_waypoint` property.
-        """
+        """Last waypoint in route."""
         return self.waypoints[-1]
 
     @staticmethod

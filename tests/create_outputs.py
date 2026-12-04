@@ -10,7 +10,7 @@ from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
 from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
 
 
-def _init_logging(logging_level: int) -> logging.Logger:
+def init_logging(logging_level: int) -> logging.Logger:
     """Initialise basic logging."""
     logging.basicConfig(
         level=logging_level, format="%(asctime)s [%(levelname)s] %(message)s", handlers=[logging.StreamHandler()]
@@ -61,7 +61,7 @@ def main() -> None:
     input_path = base_path / "resources" / "test-network" / "test-network.geojson"
     output_path = base_path / "out"
 
-    logger = _init_logging(logging_level=logging.INFO)
+    logger = init_logging(logging_level=logging.INFO)
     logger.info("Input path: %s", input_path.resolve())
     logger.info("Output path: %s", input_path.resolve())
 

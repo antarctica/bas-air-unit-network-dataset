@@ -16,4 +16,6 @@ wheels/
 .idea/
 
 # App generated files
+/tests/old/
 /tests/out/
+/out

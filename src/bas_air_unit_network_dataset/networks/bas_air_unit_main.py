@@ -190,7 +190,7 @@ class BasAirUnitMainNetwork(Network):
 
         Files are named according to Air Unit conventions.
         """
-        max_routes = FplRoute._max_index_count
+        max_routes = FplRoute.max_index_count
         if len(self._routes) > max_routes:
             msg = f"Cannot export more than {max_routes} FPL routes; network contains {len(self._routes)}."
             raise ValueError(msg)
@@ -247,4 +247,4 @@ class BasAirUnitMainNetwork(Network):
         self._logger.info("Outputs context:")
         for output in outputs:
             title, description = context[output.name]
-            self._logger.info("- %s\n  - title: %s\n  - description: %s]", output.name, title, description)
+            self._logger.info("- %s\n  - title: %s\n  - description: %s", output.name, title, description)
