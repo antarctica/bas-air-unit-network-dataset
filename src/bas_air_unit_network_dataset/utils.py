@@ -48,10 +48,10 @@ def convert_coordinate_dd_2_ddm_padded(lon: float, lat: float) -> tuple[str, str
     Convert coordinate from decimal degrees (DD) to degrees decimal minutes (DDM) with padding and rounding.
 
     In this format values use fixed padding for easier reading in tabular form.
-    Minutes are rounded to 3 decimal places and displayed with 6 decimal places.
+    Minutes are rounded to 3 decimal places and displayed with 3 decimal places.
 
     For example, a coordinate of '-50.846166657283902, -69.91516669280827' (lon, lat) becomes:
-    `("050° 50.770000' W", "69° 54.910000' S")`.
+    `("050° 50.770' W", "69° 54.910' S")`.
     """
     lon_degree, lon_minutes, lon_sign = _convert_coordinate_dd_2_ddm(
         lon, positive_symbol="E", negative_symbol="W", decimal_places=3
@@ -61,8 +61,8 @@ def convert_coordinate_dd_2_ddm_padded(lon: float, lat: float) -> tuple[str, str
     )
 
     return (
-        f"{str(int(lon_degree)).zfill(3)}° {f'{lon_minutes:.6f}'.zfill(9)}' {lon_sign}",
-        f"{str(int(lat_degree)).zfill(2)}° {f'{lat_minutes:.6f}'.zfill(9)}' {lat_sign}",
+        f"{str(int(lon_degree)).zfill(3)}° {f'{lon_minutes:.3f}'.zfill(6)}' {lon_sign}",
+        f"{str(int(lat_degree)).zfill(2)}° {f'{lat_minutes:.3f}'.zfill(6)}' {lat_sign}",
     )
 
 

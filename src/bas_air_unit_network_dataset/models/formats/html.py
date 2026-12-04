@@ -36,7 +36,7 @@ class WaypointsReportWaypoint:
         self.lat_ddm_padded = ddm_padded_y
         self.last_accessed_at_fmt = self.last_accessed_at.strftime("%Y-%b-%d").upper() if self.last_accessed_at else "-"
         self.fuel_fmt = str(self.fuel) if self.fuel is not None else "-"
-        self.elevation_ft_fmt = str(self.elevation_ft) if self.elevation_ft is not None else "-"
+        self.elevation_ft_fmt = f"{self.elevation_ft:,}" if self.elevation_ft is not None else "-"
 
     @classmethod
     def loads(cls, waypoint: BaseWaypoint) -> Self:

@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Adding runtime check for `xmllint` dependency for FPL file validation
   [#170](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/170)
 
+### Changed
+
+* Improving PDF lat/lon and elevation formatting
+  [#229](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/229)
+
 ## [0.6.0] - 2026-12-03
 
 ### Changed [BREAKING!]
