@@ -92,6 +92,7 @@ For example: *Rothera* to *Fossil Bluff*.
 
 Names:
 
+* MUST start with a zero padded flight plan number between 1 and 98, separated by a space from other name elements
 * MUST be unique across all routes
 
 ### Route geometry

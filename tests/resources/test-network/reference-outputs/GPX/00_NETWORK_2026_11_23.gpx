@@ -59,7 +59,7 @@
     <desc>Lima</desc>
   </wpt>
   <rte>
-    <name>01_BRAVO_TO_ALPHA</name>
+    <name>01 BRAVO TO ALPHA</name>
     <rtept lat="-70.830248" lon="-75.19043">
       <name>BRAVO</name>
     </rtept>
@@ -70,7 +70,48 @@
     </rtept>
   </rte>
   <rte>
-    <name>02_BRAVO_TO_BRAVO</name>
+    <name>03 BRAVO TO LIMA</name>
+    <rtept lat="-70.830248" lon="-75.19043">
+      <name>BRAVO</name>
+    </rtept>
+    <rtept lat="-71.760191" lon="-71.499023">
+      <name>CHARLE</name>
+      <cmt>You're losing blood, aren't you?</cmt>
+      <desc>Charlie</desc>
+    </rtept>
+    <rtept lat="-72.751039" lon="-66.09375">
+      <name>DELTA</name>
+      <cmt>How about a turtle?</cmt>
+      <desc>Delta</desc>
+    </rtept>
+    <rtept lat="-74.425777" lon="-65.43457">
+      <name>HOTEL</name>
+      <cmt>I don't know how I know that. I took four years of Spanish.</cmt>
+      <desc>Hotel</desc>
+    </rtept>
+    <rtept lat="-75.704786" lon="-63.017578">
+      <name>INDIA</name>
+      <cmt>I am getting rid of this thing. It has caused me nothing but pride and self-respect.</cmt>
+      <desc>India</desc>
+    </rtept>
+    <rtept lat="-76.341523" lon="-58.930664">
+      <name>JULIET</name>
+      <cmt>There's not a lot of logic to it.</cmt>
+      <desc>Juliet</desc>
+    </rtept>
+    <rtept lat="-77.166927" lon="-55.371094">
+      <name>KILO</name>
+      <cmt>Well, I hope you also carry a spare bowl of candy beans.</cmt>
+      <desc>Kilo</desc>
+    </rtept>
+    <rtept lat="-78.089229" lon="-50.712891">
+      <name>LIMA</name>
+      <cmt>Are you at all concerned about an uprising?</cmt>
+      <desc>Lima</desc>
+    </rtept>
+  </rte>
+  <rte>
+    <name>02 BRAVO TO BRAVO</name>
     <rtept lat="-70.830248" lon="-75.19043">
       <name>BRAVO</name>
     </rtept>
@@ -111,47 +152,6 @@
     </rtept>
     <rtept lat="-70.830248" lon="-75.19043">
       <name>BRAVO</name>
-    </rtept>
-  </rte>
-  <rte>
-    <name>03_BRAVO_TO_LIMA</name>
-    <rtept lat="-70.830248" lon="-75.19043">
-      <name>BRAVO</name>
-    </rtept>
-    <rtept lat="-71.760191" lon="-71.499023">
-      <name>CHARLE</name>
-      <cmt>You're losing blood, aren't you?</cmt>
-      <desc>Charlie</desc>
-    </rtept>
-    <rtept lat="-72.751039" lon="-66.09375">
-      <name>DELTA</name>
-      <cmt>How about a turtle?</cmt>
-      <desc>Delta</desc>
-    </rtept>
-    <rtept lat="-74.425777" lon="-65.43457">
-      <name>HOTEL</name>
-      <cmt>I don't know how I know that. I took four years of Spanish.</cmt>
-      <desc>Hotel</desc>
-    </rtept>
-    <rtept lat="-75.704786" lon="-63.017578">
-      <name>INDIA</name>
-      <cmt>I am getting rid of this thing. It has caused me nothing but pride and self-respect.</cmt>
-      <desc>India</desc>
-    </rtept>
-    <rtept lat="-76.341523" lon="-58.930664">
-      <name>JULIET</name>
-      <cmt>There's not a lot of logic to it.</cmt>
-      <desc>Juliet</desc>
-    </rtept>
-    <rtept lat="-77.166927" lon="-55.371094">
-      <name>KILO</name>
-      <cmt>Well, I hope you also carry a spare bowl of candy beans.</cmt>
-      <desc>Kilo</desc>
-    </rtept>
-    <rtept lat="-78.089229" lon="-50.712891">
-      <name>LIMA</name>
-      <cmt>Are you at all concerned about an uprising?</cmt>
-      <desc>Lima</desc>
     </rtept>
   </rte>
 </gpx>

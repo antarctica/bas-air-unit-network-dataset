@@ -1,6 +1,9 @@
 {
   "meta": {
-    "version": "2026-11-23"
+    "version": "2026-11-23",
+    "notes": [
+      "Routes are deliberately listed out of order to ensure correct index parsing from names."
+    ]
   },
   "waypoints": [
     {
@@ -149,7 +152,7 @@
   ],
   "routes": [
     {
-      "identifier": "01_BRAVO_TO_ALPHA",
+      "identifier": "01 BRAVO TO ALPHA",
       "waypoints": [
         {
           "waypoint_designator": "BRAVO"
@@ -160,7 +163,36 @@
       ]
     },
     {
-      "identifier": "02_BRAVO_TO_BRAVO",
+      "identifier": "03 BRAVO TO LIMA",
+      "waypoints": [
+        {
+          "waypoint_designator": "BRAVO"
+        },
+        {
+          "waypoint_designator": "CHARLE"
+        },
+        {
+          "waypoint_designator": "DELTA"
+        },
+        {
+          "waypoint_designator": "HOTEL"
+        },
+        {
+          "waypoint_designator": "INDIA"
+        },
+        {
+          "waypoint_designator": "JULIET"
+        },
+        {
+          "waypoint_designator": "KILO"
+        },
+        {
+          "waypoint_designator": "LIMA"
+        }
+      ]
+    },
+    {
+      "identifier": "02 BRAVO TO BRAVO",
       "waypoints": [
         {
           "waypoint_designator": "BRAVO"
@@ -188,35 +220,6 @@
         },
         {
           "waypoint_designator": "BRAVO"
-        }
-      ]
-    },
-    {
-      "identifier": "03_BRAVO_TO_LIMA",
-      "waypoints": [
-        {
-          "waypoint_designator": "BRAVO"
-        },
-        {
-          "waypoint_designator": "CHARLE"
-        },
-        {
-          "waypoint_designator": "DELTA"
-        },
-        {
-          "waypoint_designator": "HOTEL"
-        },
-        {
-          "waypoint_designator": "INDIA"
-        },
-        {
-          "waypoint_designator": "JULIET"
-        },
-        {
-          "waypoint_designator": "KILO"
-        },
-        {
-          "waypoint_designator": "LIMA"
         }
       ]
     }

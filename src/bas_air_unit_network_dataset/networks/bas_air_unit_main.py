@@ -125,13 +125,14 @@ class BasAirUnitMainNetwork(Network):
 
         Routes are written as separate files as FPL doesn't support combined routes.
 
-        Route in this network are assumed to be exclusive, with each route assigned a flight plan index corresponding
-        to its list order (rather than any fixed value), starting from `1`.
+        Routes in this network are assumed to be exclusive, with route names starting with a zero padded route number
+        suitable for use as the flight plan index, in the form '{route number} {route name}' (e.g. '03 X').
 
         Networks exceeding the supported route count are rejected before creating any output files.
 
-        Files are named according to Air Unit conventions. The Air Unit uses underscores as separators in route names,
-        which aren't allowed, so we convert these to spaces (which are).
+        Networks with routes without a flight plan ID are rejected before creating any output files.
+
+        Files are named according to Air Unit conventions.
         """
         max_routes = FplRoute._max_index_count
         if len(self._routes) > max_routes:
@@ -141,16 +142,14 @@ class BasAirUnitMainNetwork(Network):
         base_path = self._output_path.joinpath("FPL")
         base_path.mkdir(parents=True, exist_ok=True)
 
-        flight_plan_index = 1
         for route in self._routes:
-            fpl = Fpl(route=FplRoute.loads(route=route, index=flight_plan_index))
+            fpl_route = FplRoute.loads(route=route)
+            fpl = Fpl(route=fpl_route)
             fpl.validate()
 
-            file_name = f"{str(flight_plan_index).zfill(2)}_{route.first_waypoint.identifier.upper()}_TO_{route.last_waypoint.identifier.upper()}.fpl"
+            file_name = f"{str(fpl_route.index).zfill(2)}_{route.first_waypoint.identifier.upper()}_TO_{route.last_waypoint.identifier.upper()}.fpl"
             with base_path.joinpath(file_name).open(mode="w") as f:
                 f.write(fpl.dumps().decode())
-
-            flight_plan_index += 1
 
     def dump_waypoints_report_pdf(self) -> None:
         """
