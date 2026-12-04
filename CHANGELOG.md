@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   [#241](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/241)
 * Logging within main network
   [#240](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/240)
+* Task to verify live/real network outputs
+  [#251](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/251)
 
 ### Fixed
 
