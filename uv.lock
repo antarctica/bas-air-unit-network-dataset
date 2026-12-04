@@ -291,6 +291,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "dunamai" },
+    { name = "environs" },
     { name = "lantern" },
     { name = "pymarkdownlnt" },
     { name = "ruff" },
@@ -316,6 +317,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "dunamai", specifier = ">=1.26.5" },
+    { name = "environs", specifier = ">=15.2.0" },
     { name = "lantern", specifier = ">=0.16.0", index = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple" },
     { name = "pymarkdownlnt", specifier = ">=0.9.42" },
     { name = "ruff", specifier = ">=0.17.5" },

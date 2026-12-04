@@ -85,6 +85,7 @@ For a minimal network of one waypoint used in one route, with required propertie
 
 ```python
 import json
+import logging
 from datetime import date
 from pathlib import Path
 
@@ -135,10 +136,11 @@ routes = [Route.loads_feature(feature=r, reference_waypoints=waypoints) for r in
 
 # 3. Create network instance with loaded data
 
+logger = logging.getLogger("app")
+updated_at = date.fromisoformat(updated_at_raw)
 network = BasAirUnitMainNetwork(
-    update_at=date.fromisoformat(updated_at_raw), output_path=Path("out"), waypoints=waypoints, routes=routes
+    logger=logger, update_at=updated_at, output_path=Path("out"), waypoints=waypoints, routes=routes
 )
-print(network.summary())
 
 # 4. Generate outputs
 network.dump_waypoints_csv()
@@ -146,6 +148,10 @@ network.dump_network_gpx()
 network.dump_waypoints_fpl()
 network.dump_routes_fpl()
 network.dump_waypoints_report_pdf()
+
+# (debug)
+network.log_summary()
+network.log_distribution_context()
 ```
 
 This will create as outputs:
@@ -164,6 +170,25 @@ out/
    └── 00_WAYPOINTS_2026_11_23.pdf
 
 5 directories, 6 files
+```
+
+### Real network verification
+
+1. create and populate an `.env` file {1}
+2. run the `verify` [Developer Task](/docs/dev.md#development-tasks)
+
+> [!TIP]
+> This will produce a local `out/` directory with generated outputs. Task logs include context for distribution options.
+
+{1}
+
+```dotenv
+# create an AGOL developer credentials item with access to read all items (as waypoints have non-organisation sharing)
+AIRNET_VERIFY_AGOL_CLIENT_ID="x"
+AIRNET_VERIFY_AGOL_CLIENT_SECRET="x"
+
+AIRNET_VERIFY_AGOL_LAYER_ID_WAYPOINTS="x"
+AIRNET_VERIFY_AGOL_LAYER_ID_ROUTES="x"
 ```
 
 ## Implementation
