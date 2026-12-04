@@ -1,6 +1,6 @@
 [project]
 name = "bas-air-unit-network-dataset"
-version = "0.6.0"
+version = "0.7.0"
 description = "A Python library to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit."
 readme = "README.md"
 license = "MIT"
