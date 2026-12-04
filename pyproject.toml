@@ -29,6 +29,7 @@ Repository = "https://github.com/antarctica/bas-air-unit-network-dataset"
 [dependency-groups]
 dev = [
     "dunamai>=1.26.5",
+    "lantern>=0.16.0",
     "pymarkdownlnt>=0.9.42",
     "ruff>=0.17.5",
     "taskipy>=1.14.1",
@@ -37,13 +38,20 @@ dev = [
 ]
 
 [tool.uv.exclude-newer-package]
-# intentionally empty
+lantern = false  # GitLab hosted packages don't support publish times
 
 [[tool.uv.index]]
 name = "self"
 url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
 publish-url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi"
 explicit = true
+
+[[tool.uv.index]]
+name = "lantern"
+url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple"
+
+[tool.uv.sources]
+lantern = { index = "lantern" }
 
 [tool.taskipy.variables]
 docs_targets = "docs/ README.md CHANGELOG.md"

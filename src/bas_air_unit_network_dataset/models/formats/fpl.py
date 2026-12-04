@@ -218,11 +218,14 @@ class RouteWaypoint:
     Representation of a waypoint used in a route within an FPL document.
 
     Waypoint identifiers are references to a set of waypoints defined separately and taken at face value.
+
+    Description labels are intended for use in FPL Route instances.
     """
 
     _ns = Namespaces()
 
     waypoint_identifier: str
+    description_label: str
     country_code: str
     type_: WaypointType = WaypointType.USER_WAYPOINT
 
@@ -238,7 +241,13 @@ class RouteWaypoint:
 
         FPL waypoint type and country codes are hard-coded.
         """
-        return cls(waypoint_identifier=waypoint.identifier, type_=WaypointType.USER_WAYPOINT, country_code="__")
+        label = waypoint.name or waypoint.identifier
+        return cls(
+            waypoint_identifier=waypoint.identifier,
+            description_label=label.upper(),
+            type_=WaypointType.USER_WAYPOINT,
+            country_code="__",
+        )
 
     def dumps(self) -> Element:
         """Build an XML element for a FPL route waypoint."""
@@ -327,6 +336,35 @@ class Route:
             msg = "Cannot distinguish route index from route name with only one element."
             raise ValueError(msg)
         return int(name_parts[0])
+
+    @property
+    def first_waypoint(self) -> RouteWaypoint:
+        """First waypoint in route."""
+        return self.waypoints[0]
+
+    @property
+    def last_waypoint(self) -> RouteWaypoint:
+        """Last waypoint in route."""
+        return self.waypoints[-1]
+
+    @property
+    def distribution_title(self) -> str:
+        """Title for use in a route distribution option within a metadata record."""
+        return f"Route FPL ({self.name})"
+
+    @property
+    def distribution_description(self) -> str:
+        """Description for use in a route distribution option within a metadata record."""
+        start = self.first_waypoint.description_label
+        end = self.last_waypoint.description_label
+        return f"Garmin aircraft FPL for route {self.index} FROM _{start}_ TO _{end}_."
+
+    @property
+    def file_name(self) -> str:
+        """File name for use when dumping route."""
+        start = self.first_waypoint.waypoint_identifier.upper()
+        end = self.last_waypoint.waypoint_identifier.upper()
+        return f"{str(self.index).zfill(2)}_{start}_TO_{end}.fpl"
 
     @classmethod
     def loads(cls, route: BaseRoute) -> Self:

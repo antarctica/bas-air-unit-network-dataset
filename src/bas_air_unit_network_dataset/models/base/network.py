@@ -33,8 +33,9 @@ class Network:
         """Custom GPX creator based on package."""
         return "BAS AirNet"
 
-    def display(self) -> str:
-        """Information about a network."""
+    @property
+    def summary(self) -> str:
+        """Summary information about network for printing or logging."""
         waypoints_zfill = len(str(len(self._waypoints)))
         routes_zfill = len(str(len(self._routes)))
 
@@ -42,6 +43,6 @@ class Network:
         lines.extend(
             [f"{str(i + 1).zfill(waypoints_zfill)}. {waypoint}\n" for i, waypoint in enumerate(self._waypoints)]
         )
-        lines.extend(["\n", f"Routes [{len(self._routes)}]:"])
+        lines.extend(["\n", f"Routes [{len(self._routes)}]:", "\n"])
         lines.extend([f"{str(i + 1).zfill(routes_zfill)}. {route}\n" for i, route in enumerate(self._routes)])
-        return "".join(lines)
+        return "".join(lines).removesuffix("\n")

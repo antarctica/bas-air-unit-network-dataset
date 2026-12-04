@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -7,6 +8,16 @@ from geojson import FeatureCollection
 from bas_air_unit_network_dataset.models.base.route import Route
 from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
 from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
+
+
+def _init_logging(logging_level: int) -> logging.Logger:
+    """Initialise basic logging."""
+    logging.basicConfig(
+        level=logging_level, format="%(asctime)s [%(levelname)s] %(message)s", handlers=[logging.StreamHandler()]
+    )
+    logger = logging.getLogger("app")
+    logger.setLevel(logging_level)
+    return logger
 
 
 def _split_geojson(source: Path) -> tuple[FeatureCollection, FeatureCollection]:
@@ -23,15 +34,16 @@ def _split_geojson(source: Path) -> tuple[FeatureCollection, FeatureCollection]:
     return waypoints, routes
 
 
-def run(input_path: Path, output_path: Path, updated_date: date | None = None) -> None:
+def run(logger: logging.Logger, input_path: Path, output_path: Path, updated_date: date | None = None) -> None:
     """Create outputs."""
     updated_at = updated_date or datetime.now(tz=UTC).date()
     waypoint_features, route_features = _split_geojson(input_path)
 
     waypoints = [Waypoint.loads_feature(wp) for wp in waypoint_features.features]
     routes = [Route.loads_feature(feature=r, reference_waypoints=waypoints) for r in route_features.features]
-    network = BasAirUnitMainNetwork(update_at=updated_at, output_path=output_path, waypoints=waypoints, routes=routes)
-    print(network.display())
+    network = BasAirUnitMainNetwork(
+        logger=logger, update_at=updated_at, output_path=output_path, waypoints=waypoints, routes=routes
+    )
 
     network.dump_waypoints_csv()
     network.dump_network_gpx()
@@ -39,19 +51,21 @@ def run(input_path: Path, output_path: Path, updated_date: date | None = None) -
     network.dump_routes_fpl()
     network.dump_waypoints_report_pdf()
 
+    network.log_summary()
+    network.log_distribution_context()
+
 
 def main() -> None:
     """Entrypoint."""
     base_path = Path(__file__).parent
     input_path = base_path / "resources" / "test-network" / "test-network.geojson"
     output_path = base_path / "out"
-    print(f"{input_path.resolve() =}")
-    print(f"{output_path.resolve() =}")
 
-    run(input_path=input_path, output_path=output_path)
-    print("\nOutput files:")
-    for path in output_path.glob("**/*"):
-        print(path.resolve())
+    logger = _init_logging(logging_level=logging.INFO)
+    logger.info("Input path: %s", input_path.resolve())
+    logger.info("Output path: %s", input_path.resolve())
+
+    run(logger=logger, input_path=input_path, output_path=output_path)
 
 
 if __name__ == "__main__":
