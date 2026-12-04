@@ -7,10 +7,12 @@ Requirements:
 - [Git](https://git-scm.com)
 - [UV](https://docs.astral.sh/uv)
 - [Prek](https://prek.j178.dev)
+- [libxml2](https://github.com/gnome/libxml2)
+- [diff-pdf](https://vslavik.github.io/diff-pdf/) (for [Tests](#testing))
 
 Setup:
 
-1. install tools (`brew install git uv prek libxml2`)
+1. install tools (`brew install git uv prek libxml2 diff-pdf`)
 1. clone and setup project {1}
 1. initialise [Prek](#prek) pre-commit hook (`prek install`)
 
@@ -134,8 +136,20 @@ Outputs can be verified against known good references held in `tests/resources/t
 % task test-compare
 ```
 
-> [!NOTE]
-> PDF reports are not checked by checksum as they include dynamic timestamps. Compare outputs manually.
+> [!TIP]
+> This command will display a command that needs to be run manually due to issues with subprocess used by `taskipy`
+> and dependencies needed for generating PDF outputs.
+
+PDF reports are checked using [`diff-pdf`](https://github.com/vslavik/diff-pdf) rather than by checksum as they are
+complex documents including dynamic timestamps and font subsets. CI uses `_ci.pdf` reference files; local comparisons
+use the unsuffixed references.
+
+> [!TIP]
+> If PDF outputs are reported as different, run a visual comparison:
+>
+> ```text
+> diff-pdf --output-diff=visual.pdf ref.pdf other.pdf
+> ```
 
 ### Test network
 
@@ -158,23 +172,18 @@ Run the `test-inputs` [Development Task](#development-tasks) to regenerate this 
 
 Run the `test-compare` [Development Task](#development-tasks) to compare outputs against reference outputs.
 
-<!-- pyml disable md028 -->
-> [!NOTE]
-> Ensure `SOURCE_DATE_EPOCH=0` is set as a environment variable when running the `test-compare` task to accurately
-> compare PDF outputs.
+#### Comparing PDF outputs
 
-> [!NOTE]
-> PDF files contain fonts that are sensitive to each platform. To account for this a separate reference file is
-> compared against captured from a previous (and initially failing) CI run.
-<!-- pyml disable md028 -->
+PDF outputs are complex documents containing internal identifiers and font subsets making them very brittle to compare
+using exact checksums. To account for this:
 
-If the reference PDF file changes:
+- `diff-pdf` is used to check for meaningful differences between PDFs
+- platform specific reference files are maintained (as fonts are handled differently between platforms)
 
-- update the call to the `run()` method in `tests/create_outputs.py` script to temporarily set a fixed update date
-- trigger CI which will initially fail (as its comparing against the old reference file)
-- capture the artefacts from the failed job
-- extract the PDF and save as an update reference file if correct
-- reverse the changes to the `tests/create_outputs.py` script
+Where the reference PDF is updated:
+
+- capture the 'compare' artefacts from the failed job CI
+- extract the PDF and save it as an update reference file if correct
 
 ### Continuous Integration
 

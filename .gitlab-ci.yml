@@ -47,15 +47,17 @@ test:
   needs: []
   before_script:
     - *before_script_python
+    - apt-get install -y --no-install-recommends diff-pdf-wx
   script:
     - uv run python tests/create_outputs.py
-    # - uv run python tests/compare_outputs.py
+    - uv run python tests/compare_outputs.py
   variables:
     SOURCE_DATE_EPOCH: '0'
   artifacts:
     when: always
     paths:
       - tests/out
+      - tests/compare
     expire_in: 1 month
   rules:
     -

@@ -302,7 +302,6 @@ class Route:
     _max_route_waypoints: ClassVar[int] = 3_000
 
     name: str
-    index: int
     waypoints: list[RouteWaypoint] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -310,7 +309,7 @@ class Route:
         if len(self.name) > self._max_name_length:
             msg = f"Names must be {self._max_name_length} characters or less."
             raise ValueError(msg)
-        self.name = upper_alphanumeric_space_only(self.name.replace("_", " "))
+        self.name = upper_alphanumeric_space_only(self.name)
 
         if not self._min_index_count <= self.index <= self._max_index_count:
             msg = f"Index must be between {self._min_index_count} and {self._max_index_count} inclusive."
@@ -320,8 +319,17 @@ class Route:
             msg = f"Waypoints must be less than or equal to {self._max_route_waypoints}"
             raise ValueError(msg)
 
+    @property
+    def index(self) -> int:
+        """Route index."""
+        name_parts = self.name.split(" ")
+        if len(name_parts) < 2:  # noqa: PLR2004
+            msg = "Cannot distinguish route index from route name with only one element."
+            raise ValueError(msg)
+        return int(name_parts[0])
+
     @classmethod
-    def loads(cls, route: BaseRoute, index: int) -> Self:
+    def loads(cls, route: BaseRoute) -> Self:
         """
         Load a base route as an FPL route.
 
@@ -330,7 +338,6 @@ class Route:
         """
         return cls(
             name=route.name,
-            index=index,
             waypoints=[RouteWaypoint.loads(waypoint) for waypoint in route.waypoints],
         )
 

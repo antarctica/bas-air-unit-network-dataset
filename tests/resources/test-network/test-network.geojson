@@ -222,7 +222,51 @@
    },
    "properties": {
     "feature_type": "route",
-    "identifier": "01_BRAVO_TO_ALPHA"
+    "identifier": "01 BRAVO TO ALPHA"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      -75.19043,
+      -70.830248
+     ],
+     [
+      -71.499023,
+      -71.760191
+     ],
+     [
+      -66.09375,
+      -72.751039
+     ],
+     [
+      -65.43457,
+      -74.425777
+     ],
+     [
+      -63.017578,
+      -75.704786
+     ],
+     [
+      -58.930664,
+      -76.341523
+     ],
+     [
+      -55.371094,
+      -77.166927
+     ],
+     [
+      -50.712891,
+      -78.089229
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "feature_type": "route",
+    "identifier": "03 BRAVO TO LIMA"
    },
    "type": "Feature"
   },
@@ -270,51 +314,7 @@
    },
    "properties": {
     "feature_type": "route",
-    "identifier": "02_BRAVO_TO_BRAVO"
-   },
-   "type": "Feature"
-  },
-  {
-   "geometry": {
-    "coordinates": [
-     [
-      -75.19043,
-      -70.830248
-     ],
-     [
-      -71.499023,
-      -71.760191
-     ],
-     [
-      -66.09375,
-      -72.751039
-     ],
-     [
-      -65.43457,
-      -74.425777
-     ],
-     [
-      -63.017578,
-      -75.704786
-     ],
-     [
-      -58.930664,
-      -76.341523
-     ],
-     [
-      -55.371094,
-      -77.166927
-     ],
-     [
-      -50.712891,
-      -78.089229
-     ]
-    ],
-    "type": "LineString"
-   },
-   "properties": {
-    "feature_type": "route",
-    "identifier": "03_BRAVO_TO_LIMA"
+    "identifier": "02 BRAVO TO BRAVO"
    },
    "type": "Feature"
   }
