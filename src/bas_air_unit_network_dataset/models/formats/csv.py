@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from typing import TYPE_CHECKING, ClassVar, Self
 
 from bas_air_unit_network_dataset.utils import convert_coordinate_dd_2_ddm
@@ -41,6 +42,13 @@ class Waypoint:
         self.comment = self.comment or self._placeholder
         self.category = self.category or self._placeholder
 
+    @property
+    def last_accessed_at_fmt(self) -> str:
+        """Formatted version of last_accessed_at if set."""
+        if not self.last_accessed_at or self.last_accessed_at == self._placeholder:
+            return self.last_accessed_at or self._placeholder
+        return date.fromisoformat(self.last_accessed_at).strftime("%d/%m/%Y")
+
     @classmethod
     def loads(cls, waypoint: BaseWaypoint) -> Self:
         """Load a base waypoint as a CSV waypoint."""
@@ -73,7 +81,7 @@ class Waypoint:
             "longitude_dd": self.longitude_dd,
             "latitude_ddm": self.latitude_ddm,
             "longitude_ddm": self.longitude_ddm,
-            "last_accessed_at": self.last_accessed_at,
+            "last_accessed_at": self.last_accessed_at_fmt,
             "last_accessed_by": self.last_accessed_by,
             "fuel": self.fuel,
             "elevation_ft": self.elevation_ft,

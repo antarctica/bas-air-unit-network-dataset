@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from csv import DictWriter
-from dataclasses import fields
 from typing import TYPE_CHECKING
 
 from gpxpy.gpx import GPX
@@ -10,7 +9,6 @@ from bas_air_unit_network_dataset.exporters.fpl.fpl import Fpl
 from bas_air_unit_network_dataset.exporters.html.html import WaypointsReport
 from bas_air_unit_network_dataset.exporters.pdf.pdf import PdfReport
 from bas_air_unit_network_dataset.models.base.network import Network
-from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
 from bas_air_unit_network_dataset.models.formats.csv import Waypoint as CsvWaypoint
 from bas_air_unit_network_dataset.models.formats.fpl import Route as FplRoute
 from bas_air_unit_network_dataset.models.formats.fpl import Waypoint as FplWaypoint
@@ -24,6 +22,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from bas_air_unit_network_dataset.models.base.route import Route
+    from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
 
 
 class BasAirUnitMainNetwork(Network):
@@ -101,7 +100,7 @@ class BasAirUnitMainNetwork(Network):
         Write network waypoints as CSV files for further processing and/or visualisation.
 
         Waypoints are written using decimal degrees (DD) to suit BAS Field Operations and decimal degrees minutes (DDM)
-        to suit the BAS Air Unit.
+        to suit the BAS Air Unit. Column order based on Air Unit feedback [MAGIC/air-unit-network-dataset#133].
 
         Explicit newline parameter needed to avoid extra blank lines in files on Windows [#63].
 
@@ -110,15 +109,25 @@ class BasAirUnitMainNetwork(Network):
         base_path = self.output_path.joinpath("CSV")
         base_path.mkdir(parents=True, exist_ok=True)
 
+        headings = [
+            "identifier",
+            "name",
+            "last_accessed_at",
+            "last_accessed_by",
+            "elevation_ft",
+            "fuel",
+            "comment",
+            "colocated_with",
+            "category",
+        ]
+        name_heading_index = headings.index("name") + 1  # insert dd/ddm column names after this
         csv_waypoints = [CsvWaypoint.loads(wp) for wp in self._waypoints]
-        headings = [field.name for field in fields(Waypoint) if field.name not in {"id", "lon", "lat"}]
-        coordinate_heading_index = headings.index("colocated_with") + 1  # insert dd/ddm column names after this
 
         dd_headings = [
-            *headings[:coordinate_heading_index],
+            *headings[:name_heading_index],
             "latitude_dd",
             "longitude_dd",
-            *headings[coordinate_heading_index:],
+            *headings[name_heading_index:],
         ]
         dd_path = base_path.joinpath(self._csv_dd_name)
         with dd_path.open("w", newline="", encoding="utf-8-sig") as f:
@@ -128,10 +137,10 @@ class BasAirUnitMainNetwork(Network):
         self._logger.info("Output DD coordinate formatted waypoints CSV to: %s", dd_path.resolve())
 
         ddm_headings = [
-            *headings[:coordinate_heading_index],
+            *headings[:name_heading_index],
             "latitude_ddm",
             "longitude_ddm",
-            *headings[coordinate_heading_index:],
+            *headings[name_heading_index:],
         ]
         ddm_path = base_path.joinpath(self._csv_ddm_name)
         with ddm_path.open("w", newline="", encoding="utf-8-sig") as f:

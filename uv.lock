@@ -318,7 +318,7 @@ requires-dist = [
 dev = [
     { name = "dunamai", specifier = ">=1.26.5" },
     { name = "environs", specifier = ">=15.2.0" },
-    { name = "lantern", specifier = ">=0.16.0", index = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple" },
+    { name = "lantern", specifier = ">=0.16.0.post16", index = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple" },
     { name = "pymarkdownlnt", specifier = ">=0.9.42" },
     { name = "ruff", specifier = ">=0.17.5" },
     { name = "taskipy", specifier = ">=1.14.1" },
@@ -1439,7 +1439,7 @@ wheels = [
 
 [[package]]
 name = "lantern"
-version = "0.16.1.post14"
+version = "0.16.1.post16"
 source = { registry = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple" }
 dependencies = [
     { name = "algoliasearch" },
@@ -1473,9 +1473,9 @@ dependencies = [
     { name = "truststore" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/1e82192703a8d40d62194591fd4181b732796fc3c94d5fd01fa7434d486a5ab9/lantern-0.16.1.post14.tar.gz", hash = "sha256:1e82192703a8d40d62194591fd4181b732796fc3c94d5fd01fa7434d486a5ab9" }
+sdist = { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/a2d9871368182fc7392681b6df9cb0c0bcff4d62646981d10c929d76bdac319f/lantern-0.16.1.post16.tar.gz", hash = "sha256:a2d9871368182fc7392681b6df9cb0c0bcff4d62646981d10c929d76bdac319f" }
 wheels = [
-    { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/14e862f877f6b8129e936b7770c1865d1fb3fd7e4da8b9833cecb1eb44e10312/lantern-0.16.1.post14-py3-none-any.whl", hash = "sha256:14e862f877f6b8129e936b7770c1865d1fb3fd7e4da8b9833cecb1eb44e10312" },
+    { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/ff451ffbe01cc6e995ba35f9b84aa756c064997fc31e8ee538cfbaa0d5fff3ba/lantern-0.16.1.post16-py3-none-any.whl", hash = "sha256:ff451ffbe01cc6e995ba35f9b84aa756c064997fc31e8ee538cfbaa0d5fff3ba" },
 ]
 
 [[package]]

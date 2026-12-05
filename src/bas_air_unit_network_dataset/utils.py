@@ -29,17 +29,20 @@ def convert_coordinate_dd_2_ddm(lon: float, lat: float) -> tuple[str, str]:
     """
     Convert coordinate from decimal degrees (DD) to degrees decimal minutes (DDM).
 
-    The DDM representation is used by pilots and is an output only format. Minutes are rounded to 6 decimal places.
+    The DDM representation is used by pilots and is an output only format. Minutes are rounded to 3 decimal places.
 
     For example, a coordinate of '-50.846166657283902, -69.91516669280827' (lon, lat) returns:
-    `("50° 50.769999' W", "69° 54.910002' S")` (longitude, latitude).
+    `("50° 50.769' W", "69° 54.910' S")` (longitude, latitude).
+
+    For example, a coordinate of '10.05, -20.1' (lon, lat) returns:
+    `("10° 03.000' E", "20° 06.000' S")`.
     """
     lon_degree, lon_minutes, lon_sign = _convert_coordinate_dd_2_ddm(lon, positive_symbol="E", negative_symbol="W")
     lat_degree, lat_minutes, lat_sign = _convert_coordinate_dd_2_ddm(lat, positive_symbol="N", negative_symbol="S")
 
     return (
-        f"{int(lon_degree)}° {f'{lon_minutes:.6f}'}' {lon_sign}",
-        f"{int(lat_degree)}° {f'{lat_minutes:.6f}'}' {lat_sign}",
+        f"{int(lon_degree)}° {lon_minutes:06.3f}' {lon_sign}",
+        f"{int(lat_degree)}° {lat_minutes:06.3f}' {lat_sign}",
     )
 
 

@@ -4,7 +4,6 @@ from pathlib import Path
 
 from environs import Env
 from geojson import FeatureCollection, Point
-from geojson.geometry import LineString
 from lantern.lib.magic_distribution.arcgis.client import ArcGisClient
 from lantern.lib.magic_distribution.arcgis.gis.dataclasses import Item as ArcGisItem
 
@@ -46,7 +45,7 @@ def _get_features(arc_client: ArcGisClient, item_id: str) -> tuple[ArcGisItem, F
     endpoint = arc_client.get_service_endpoint_for_item(item)
     if not endpoint:
         raise RuntimeError()
-    return item, arc_client.fetch_fs_layer_features_geojson(endpoint)
+    return item, arc_client.fetch_fs_layer_features_geojson(endpoint, precision=GEOM_PRECISION)
 
 
 def _parse_waypoints(logger: logging.Logger, fc: FeatureCollection) -> list[Waypoint]:
@@ -78,13 +77,6 @@ def _parse_waypoints(logger: logging.Logger, fc: FeatureCollection) -> list[Wayp
                 .isoformat()
             )
 
-        # normalise waypoint precision to ensure consistent matching against route vertexes
-        feat.geometry = Point(
-            coordinates=feat.geometry.coordinates,
-            precision=GEOM_PRECISION,
-            validate=True,
-        )
-
         try:
             waypoints.append(Waypoint.loads_feature(feat))
         except ValueError as e:
@@ -103,13 +95,6 @@ def _parse_routes(logger: logging.Logger, fc: FeatureCollection, waypoints: list
 
         if feat.properties.get("id") is not None:
             feat.properties["identifier"] = feat.properties["id"]
-
-        # normalise vertex precision to ensure consistent matching against waypoints
-        feat.geometry = LineString(
-            coordinates=feat.geometry.coordinates,
-            precision=GEOM_PRECISION,
-            validate=True,
-        )
 
         try:
             routes.append(Route.loads_feature(feat, reference_waypoints=waypoints))
