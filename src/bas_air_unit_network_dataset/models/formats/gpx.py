@@ -26,8 +26,8 @@ class Waypoint:
         return cls(
             identifier=waypoint.identifier,
             name=waypoint.name,
-            longitude=waypoint.geometry.x,
-            latitude=waypoint.geometry.y,
+            longitude=waypoint.geometry.coordinates[0],
+            latitude=waypoint.geometry.coordinates[1],
             comment=waypoint.comment,
         )
 

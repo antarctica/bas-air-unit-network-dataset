@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Removed
+
+* Unused dependencies
+  [#255](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/255)
+
 ## [0.7.1] - 2026-12-05
 
 ### Changed
