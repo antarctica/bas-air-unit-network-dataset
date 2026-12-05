@@ -43,8 +43,8 @@ class WaypointsReportWaypoint:
         """Load a base waypoint as a Waypoints Report waypoint."""
         return cls(
             id=waypoint.identifier,
-            lon=waypoint.geometry.x,
-            lat=waypoint.geometry.y,
+            lon=waypoint.geometry.coordinates[0],
+            lat=waypoint.geometry.coordinates[1],
             name=waypoint.name or WaypointsReportWaypoint._placeholder,
             colocated_with=waypoint.colocated_with or WaypointsReportWaypoint._placeholder,
             last_accessed_at=waypoint.last_accessed_at,

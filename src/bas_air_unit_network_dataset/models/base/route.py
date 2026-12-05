@@ -82,7 +82,9 @@ class Route:
         - match exactly, including precision
         - not overlap
         """
-        _index: dict[tuple[float, float], Waypoint] = {(wp.geometry.x, wp.geometry.y): wp for wp in waypoints}
+        _index: dict[tuple[float, float], Waypoint] = {
+            (wp.geometry.coordinates[0], wp.geometry.coordinates[1]): wp for wp in waypoints
+        }
         return [_index[(node[0], node[1])] for node in geom.coordinates]
 
     @classmethod

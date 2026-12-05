@@ -10,15 +10,12 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "Fiona>=1.10.1,<2.0.0",
-    "Shapely>=2.0.6,<3.0.0",
     "geojson>=3.3.0",
     "gpxpy>=1.6.2,<2.0.0",
     "importlib-resources>=7.1.0,<8.0.0",
     "jinja2>=3.1.4,<4.0.0",
     "lxml>=6.1.0,<7.0.0",
     "python-slugify>=9.1.0,<10.0.0",
-    "ulid-py>=1.1.0,<2.0.0",
     "weasyprint>=70.0,<71.0",
 ]
 

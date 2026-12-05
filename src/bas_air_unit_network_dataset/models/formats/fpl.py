@@ -177,8 +177,8 @@ class Waypoint:
         """
         return cls(
             identifier=waypoint.identifier,
-            longitude=waypoint.geometry.x,
-            latitude=waypoint.geometry.y,
+            longitude=waypoint.geometry.coordinates[0],
+            latitude=waypoint.geometry.coordinates[1],
             type_=WaypointType.USER_WAYPOINT,
             country_code="__",
             comment=waypoint.name.upper() if waypoint.name else Waypoint._comment_placeholder,

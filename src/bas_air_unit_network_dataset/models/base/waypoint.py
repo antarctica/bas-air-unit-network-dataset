@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, ClassVar, Self
 
-from shapely.geometry import Point
+from geojson import Point
 
 if TYPE_CHECKING:
     from geojson.feature import Feature
@@ -101,8 +101,8 @@ class Waypoint:
         Geometries use the EPSG:4326 CRS.
         """
         if self.elevation_ft is not None:
-            return Point(self.lon, self.lat, self.elevation_ft * 0.3048)
-        return Point(self.lon, self.lat)
+            return Point((self.lon, self.lat, self.elevation_ft * 0.3048))
+        return Point((self.lon, self.lat))
 
     @classmethod
     def loads_feature(cls, feature: Feature) -> Self:
