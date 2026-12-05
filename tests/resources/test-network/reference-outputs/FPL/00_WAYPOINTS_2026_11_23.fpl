@@ -5,96 +5,96 @@
       <identifier>ALPHA</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-69.915214</lat>
-      <lon>-75.014648</lon>
+      <lat>-69.915</lat>
+      <lon>-75.015</lon>
       <comment>ALPHA</comment>
     </waypoint>
     <waypoint>
       <identifier>BRAVO</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-70.830248</lat>
-      <lon>-75.19043</lon>
+      <lat>-70.83</lat>
+      <lon>-75.19</lon>
       <comment>NO COMMENT</comment>
     </waypoint>
     <waypoint>
       <identifier>CHARLE</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-71.760191</lat>
-      <lon>-71.499023</lon>
+      <lat>-71.76</lat>
+      <lon>-71.499</lon>
       <comment>CHARLIE</comment>
     </waypoint>
     <waypoint>
       <identifier>DELTA</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-72.751039</lat>
-      <lon>-66.09375</lon>
+      <lat>-72.751</lat>
+      <lon>-66.094</lon>
       <comment>DELTA</comment>
     </waypoint>
     <waypoint>
       <identifier>ECHO</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-73.453473</lat>
-      <lon>-61.611328</lon>
+      <lat>-73.453</lat>
+      <lon>-61.611</lon>
       <comment>ECHO</comment>
     </waypoint>
     <waypoint>
       <identifier>FOXTRT</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-73.175897</lat>
-      <lon>-70.224609</lon>
+      <lat>-73.176</lat>
+      <lon>-70.225</lon>
       <comment>FOXTROT</comment>
     </waypoint>
     <waypoint>
       <identifier>GOLF</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-74.200022</lat>
-      <lon>-70.3125</lon>
+      <lat>-74.2</lat>
+      <lon>-70.312</lon>
       <comment>GOLF</comment>
     </waypoint>
     <waypoint>
       <identifier>HOTEL</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-74.425777</lat>
-      <lon>-65.43457</lon>
+      <lat>-74.426</lat>
+      <lon>-65.435</lon>
       <comment>HOTEL</comment>
     </waypoint>
     <waypoint>
       <identifier>INDIA</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-75.704786</lat>
-      <lon>-63.017578</lon>
+      <lat>-75.705</lat>
+      <lon>-63.018</lon>
       <comment>INDIA</comment>
     </waypoint>
     <waypoint>
       <identifier>JULIET</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-76.341523</lat>
-      <lon>-58.930664</lon>
+      <lat>-76.342</lat>
+      <lon>-58.931</lon>
       <comment>JULIET</comment>
     </waypoint>
     <waypoint>
       <identifier>KILO</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-77.166927</lat>
-      <lon>-55.371094</lon>
+      <lat>-77.167</lat>
+      <lon>-55.371</lon>
       <comment>KILO</comment>
     </waypoint>
     <waypoint>
       <identifier>LIMA</identifier>
       <type>USER WAYPOINT</type>
       <country-code>__</country-code>
-      <lat>-78.089229</lat>
-      <lon>-50.712891</lon>
+      <lat>-78.089</lat>
+      <lon>-50.713</lon>
       <comment>LIMA</comment>
     </waypoint>
   </waypoint-table>

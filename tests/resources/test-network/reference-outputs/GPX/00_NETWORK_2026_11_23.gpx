@@ -1,69 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="BAS AirNet">
-  <wpt lat="-69.915214" lon="-75.014648">
+  <wpt lat="-69.915" lon="-75.015">
     <name>ALPHA</name>
     <cmt>There's unlimited juice?</cmt>
     <desc>Alpha</desc>
   </wpt>
-  <wpt lat="-70.830248" lon="-75.19043">
+  <wpt lat="-70.83" lon="-75.19">
     <name>BRAVO</name>
   </wpt>
-  <wpt lat="-71.760191" lon="-71.499023">
+  <wpt lat="-71.76" lon="-71.499">
     <name>CHARLE</name>
     <cmt>You're losing blood, aren't you?</cmt>
     <desc>Charlie</desc>
   </wpt>
-  <wpt lat="-72.751039" lon="-66.09375">
+  <wpt lat="-72.751" lon="-66.094">
     <name>DELTA</name>
     <cmt>How about a turtle?</cmt>
     <desc>Delta</desc>
   </wpt>
-  <wpt lat="-73.453473" lon="-61.611328">
+  <wpt lat="-73.453" lon="-61.611">
     <name>ECHO</name>
     <cmt>I don't criticize you!</cmt>
     <desc>Echo</desc>
   </wpt>
-  <wpt lat="-73.175897" lon="-70.224609">
+  <wpt lat="-73.176" lon="-70.225">
     <name>FOXTRT</name>
     <cmt>Did Ted make an appointment? No. Well, then Ted can GET THE HELL OUT OF THIS OFFICE! YOU GET THE HELL OUT!</cmt>
     <desc>Foxtrot</desc>
   </wpt>
-  <wpt lat="-74.200022" lon="-70.3125">
+  <wpt lat="-74.2" lon="-70.312">
     <name>GOLF</name>
     <cmt>I've always been deeply passionate about nature. 🌳</cmt>
     <desc>Golf</desc>
   </wpt>
-  <wpt lat="-74.425777" lon="-65.43457">
+  <wpt lat="-74.426" lon="-65.435">
     <name>HOTEL</name>
     <cmt>I don't know how I know that. I took four years of Spanish.</cmt>
     <desc>Hotel</desc>
   </wpt>
-  <wpt lat="-75.704786" lon="-63.017578">
+  <wpt lat="-75.705" lon="-63.018">
     <name>INDIA</name>
     <cmt>I am getting rid of this thing. It has caused me nothing but pride and self-respect.</cmt>
     <desc>India</desc>
   </wpt>
-  <wpt lat="-76.341523" lon="-58.930664">
+  <wpt lat="-76.342" lon="-58.931">
     <name>JULIET</name>
     <cmt>There's not a lot of logic to it.</cmt>
     <desc>Juliet</desc>
   </wpt>
-  <wpt lat="-77.166927" lon="-55.371094">
+  <wpt lat="-77.167" lon="-55.371">
     <name>KILO</name>
     <cmt>Well, I hope you also carry a spare bowl of candy beans.</cmt>
     <desc>Kilo</desc>
   </wpt>
-  <wpt lat="-78.089229" lon="-50.712891">
+  <wpt lat="-78.089" lon="-50.713">
     <name>LIMA</name>
     <cmt>Are you at all concerned about an uprising?</cmt>
     <desc>Lima</desc>
   </wpt>
   <rte>
     <name>01 BRAVO TO ALPHA</name>
-    <rtept lat="-70.830248" lon="-75.19043">
+    <rtept lat="-70.83" lon="-75.19">
       <name>BRAVO</name>
     </rtept>
-    <rtept lat="-69.915214" lon="-75.014648">
+    <rtept lat="-69.915" lon="-75.015">
       <name>ALPHA</name>
       <cmt>There's unlimited juice?</cmt>
       <desc>Alpha</desc>
@@ -71,40 +71,40 @@
   </rte>
   <rte>
     <name>03 BRAVO TO LIMA</name>
-    <rtept lat="-70.830248" lon="-75.19043">
+    <rtept lat="-70.83" lon="-75.19">
       <name>BRAVO</name>
     </rtept>
-    <rtept lat="-71.760191" lon="-71.499023">
+    <rtept lat="-71.76" lon="-71.499">
       <name>CHARLE</name>
       <cmt>You're losing blood, aren't you?</cmt>
       <desc>Charlie</desc>
     </rtept>
-    <rtept lat="-72.751039" lon="-66.09375">
+    <rtept lat="-72.751" lon="-66.094">
       <name>DELTA</name>
       <cmt>How about a turtle?</cmt>
       <desc>Delta</desc>
     </rtept>
-    <rtept lat="-74.425777" lon="-65.43457">
+    <rtept lat="-74.426" lon="-65.435">
       <name>HOTEL</name>
       <cmt>I don't know how I know that. I took four years of Spanish.</cmt>
       <desc>Hotel</desc>
     </rtept>
-    <rtept lat="-75.704786" lon="-63.017578">
+    <rtept lat="-75.705" lon="-63.018">
       <name>INDIA</name>
       <cmt>I am getting rid of this thing. It has caused me nothing but pride and self-respect.</cmt>
       <desc>India</desc>
     </rtept>
-    <rtept lat="-76.341523" lon="-58.930664">
+    <rtept lat="-76.342" lon="-58.931">
       <name>JULIET</name>
       <cmt>There's not a lot of logic to it.</cmt>
       <desc>Juliet</desc>
     </rtept>
-    <rtept lat="-77.166927" lon="-55.371094">
+    <rtept lat="-77.167" lon="-55.371">
       <name>KILO</name>
       <cmt>Well, I hope you also carry a spare bowl of candy beans.</cmt>
       <desc>Kilo</desc>
     </rtept>
-    <rtept lat="-78.089229" lon="-50.712891">
+    <rtept lat="-78.089" lon="-50.713">
       <name>LIMA</name>
       <cmt>Are you at all concerned about an uprising?</cmt>
       <desc>Lima</desc>
@@ -112,45 +112,45 @@
   </rte>
   <rte>
     <name>02 BRAVO TO BRAVO</name>
-    <rtept lat="-70.830248" lon="-75.19043">
+    <rtept lat="-70.83" lon="-75.19">
       <name>BRAVO</name>
     </rtept>
-    <rtept lat="-71.760191" lon="-71.499023">
+    <rtept lat="-71.76" lon="-71.499">
       <name>CHARLE</name>
       <cmt>You're losing blood, aren't you?</cmt>
       <desc>Charlie</desc>
     </rtept>
-    <rtept lat="-72.751039" lon="-66.09375">
+    <rtept lat="-72.751" lon="-66.094">
       <name>DELTA</name>
       <cmt>How about a turtle?</cmt>
       <desc>Delta</desc>
     </rtept>
-    <rtept lat="-73.453473" lon="-61.611328">
+    <rtept lat="-73.453" lon="-61.611">
       <name>ECHO</name>
       <cmt>I don't criticize you!</cmt>
       <desc>Echo</desc>
     </rtept>
-    <rtept lat="-74.425777" lon="-65.43457">
+    <rtept lat="-74.426" lon="-65.435">
       <name>HOTEL</name>
       <cmt>I don't know how I know that. I took four years of Spanish.</cmt>
       <desc>Hotel</desc>
     </rtept>
-    <rtept lat="-74.200022" lon="-70.3125">
+    <rtept lat="-74.2" lon="-70.312">
       <name>GOLF</name>
       <cmt>I've always been deeply passionate about nature. 🌳</cmt>
       <desc>Golf</desc>
     </rtept>
-    <rtept lat="-73.175897" lon="-70.224609">
+    <rtept lat="-73.176" lon="-70.225">
       <name>FOXTRT</name>
       <cmt>Did Ted make an appointment? No. Well, then Ted can GET THE HELL OUT OF THIS OFFICE! YOU GET THE HELL OUT!</cmt>
       <desc>Foxtrot</desc>
     </rtept>
-    <rtept lat="-71.760191" lon="-71.499023">
+    <rtept lat="-71.76" lon="-71.499">
       <name>CHARLE</name>
       <cmt>You're losing blood, aren't you?</cmt>
       <desc>Charlie</desc>
     </rtept>
-    <rtept lat="-70.830248" lon="-75.19043">
+    <rtept lat="-70.83" lon="-75.19">
       <name>BRAVO</name>
     </rtept>
   </rte>

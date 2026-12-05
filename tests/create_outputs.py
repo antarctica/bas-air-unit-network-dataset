@@ -1,13 +1,16 @@
 import logging
 from datetime import UTC, date, datetime
+from functools import partial
 from pathlib import Path
 
 import geojson
-from geojson import FeatureCollection
+from geojson import FeatureCollection, GeoJSON
 
 from bas_air_unit_network_dataset.models.base.route import Route
 from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
 from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
+
+GEOM_PRECISION = 3
 
 
 def init_logging(logging_level: int) -> logging.Logger:
@@ -20,12 +23,23 @@ def init_logging(logging_level: int) -> logging.Logger:
     return logger
 
 
+def _decode_geojson(obj: dict[str, object], *, precision: int) -> dict[str, object]:
+    """GeoJSON constructor hook for setting a target coordinate precision."""
+    if obj.get("type") in ("Point", "LineString") and "coordinates" in obj:
+        obj = {**obj, "precision": precision}
+    return GeoJSON.to_instance(obj)
+
+
 def _split_geojson(source: Path) -> tuple[FeatureCollection, FeatureCollection]:
-    """Divide test network feature collection into routes and waypoints."""
+    """
+    Divide test network feature collection into routes and waypoints.
+
+    Also set consistent coordinate precision.
+    """
     waypoints = FeatureCollection(features=[])
     routes = FeatureCollection(features=[])
     with source.open() as f:
-        fc = geojson.load(f)
+        fc = geojson.load(f, object_hook=partial(_decode_geojson, precision=GEOM_PRECISION))
         for feat in fc.features:
             if feat.properties["feature_type"] == "waypoint":
                 waypoints.features.append(feat)

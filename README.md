@@ -36,6 +36,13 @@ This service has a number of limitations, including:
 * the Air Unit Network utility does not require route names to follow the required naming convention ⚠️
 * the Air Unit Network utility does not require waypoint identifiers to be unique across all waypoints
 
+### Intended device support
+
+[FPL](/docs/formats.md#fpl) outputs are intended for:
+
+* Garmin 950 GPS units fitted to BAS aircraft
+* Garmin 660 GPS units used by BAS pilots
+
 ## Install
 
 This library requires:
@@ -75,9 +82,11 @@ Functionality is exposed through the `bas_air_unit_network_dataset.networks.bas_
 [Routes](/docs/data-model.md#routes), a last data update date, and an output path. Class methods dump combinations of
 waypoint and route features to files in [Supported Formats](/docs/formats.md#supported-formats) into the output path.
 
+Input waypoints and routes are intended to come from GeoJSON feature collections. Expected properties are defined in
+[Base Models](/docs/data-model.md), which can also load from GeoJSON features.
+
 > [!TIP]
-> Input waypoints and routes are intended to come from GeoJSON feature collections. Expected properties are defined in
-> [Base Models](/docs/data-model.md), which can also load from GeoJSON features.
+> It is strongly recommended to set a consistent coordinate precision when loading from GeoJSON.
 
 ### Example
 

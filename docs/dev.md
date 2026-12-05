@@ -180,6 +180,9 @@ using exact checksums. To account for this:
 - `diff-pdf` is used to check for meaningful differences between PDFs
 - platform specific reference files are maintained (as fonts are handled differently between platforms)
 
+> [!TIP]
+> To check for differences between PDFs use `diff-pdf --output-diff=visual.pdf ref.pdf other.pdf`
+
 Where the reference PDF is updated:
 
 - capture the 'compare' artefacts from the failed job CI
