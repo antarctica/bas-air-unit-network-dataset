@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-05
+
+### Changed
+
+* Improving CSV outputs based on Air Unit feedback
+  [#133](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/133)
+* Coordinate precision changed globally to 3 decimal places
+  [#253](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/253)
+
 ## [0.7.0] - 2026-12-04
 
 ### Added
@@ -36,10 +45,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 * Improving PDF lat/lon and elevation formatting
   [#229](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/229)
-* Improving CSV outputs based on Air Unit feedback
-  [#133](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/133)
-* Coordinate precision changed globally to 3 decimal places
-  [#253](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/253)
 
 ## [0.6.0] - 2026-12-03
 
