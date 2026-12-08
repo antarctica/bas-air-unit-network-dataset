@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-08
+
 ### Fixed
 
 * Route to waypoint matching accounting for rounding differences due to differing source precision

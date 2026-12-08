@@ -183,6 +183,8 @@ out/
 
 ### Real network verification
 
+To generate outputs for the real travel network for verification:
+
 1. create and populate an `.env` file {1}
 2. run the `verify` [Developer Task](/docs/dev.md#development-tasks)
 
