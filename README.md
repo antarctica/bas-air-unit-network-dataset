@@ -200,6 +200,19 @@ AIRNET_VERIFY_AGOL_LAYER_ID_WAYPOINTS="x"
 AIRNET_VERIFY_AGOL_LAYER_ID_ROUTES="x"
 ```
 
+### Route waypoint matching troubleshooting
+
+If a route fails to load due to waypoints not matching vertexes,
+
+1. create and populate an `.env` file (see [Real Network Verification](#real-network-verification) task)
+2. run the `check-route` [Developer Task](/docs/dev.md#development-tasks), with a flight plan index via `--index` {1}
+
+{1}
+
+```text
+% uv run task check-route --index 13`
+```
+
 ## Implementation
 
 See [Data Model](/docs/data-model.md) and [Formats](/docs/formats.md) documentation.

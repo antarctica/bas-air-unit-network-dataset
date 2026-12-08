@@ -136,10 +136,17 @@ Separate models are used for each supported [Format](/docs/formats.md).
 ### Loading route features
 
 To load waypoints for a route from a route linestring feature, a list of possible waypoint features is needed. When
-loading each vertex is matched to the corresponding waypoint by its exact `(longitude, latitude)` coordinate pair,
-rather than by an identifier. Non-matching vertexes are ignored. Waypoints are ordered as they appear within the
-linestring geometry.
+loading, each vertex is matched to the corresponding waypoint by coordinate rather than identifier (as routes are
+represented as linestring geometries).
+
+Coordinates are matched ideally exactly, or to account for differences in rounding at differing source precision, a
+nearest coordinate match, within ±0.001 on any axis.
+
+> [!TIP]
+> For example `-69.8454999` and `-69.8455001` round to either `-69.845` or `-69.846` at a target precision of three
+> decimal places.
+
+Non-matching, or ambiguous matching, vertexes are ignored. Waypoints are ordered as they appear within the linestring.
 
 > [!WARNING]
-> This is matching process is sensitive to any change in waypoint geometry. If waypoints are moved, route geometries
-> MUST be updated to match or the waypoint(s) will not appear in the generated route.
+> If waypoints are moved, route geometries MUST be updated to match or the entire route will not be generated.
