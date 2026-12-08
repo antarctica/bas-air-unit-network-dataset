@@ -273,7 +273,7 @@ wheels = [
 
 [[package]]
 name = "bas-air-unit-network-dataset"
-version = "0.7.2"
+version = "0.7.3"
 source = { editable = "." }
 dependencies = [
     { name = "geojson" },
@@ -312,7 +312,7 @@ requires-dist = [
 dev = [
     { name = "dunamai", specifier = ">=1.26.5" },
     { name = "environs", specifier = ">=15.2.0" },
-    { name = "lantern", specifier = ">=0.16.0.post16", index = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple" },
+    { name = "lantern", specifier = ">=0.16.0.post30", index = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple" },
     { name = "pymarkdownlnt", specifier = ">=0.9.42" },
     { name = "ruff", specifier = ">=0.17.5" },
     { name = "taskipy", specifier = ">=1.14.1" },
@@ -1377,7 +1377,7 @@ wheels = [
 
 [[package]]
 name = "lantern"
-version = "0.16.1.post16"
+version = "0.16.1.post30"
 source = { registry = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple" }
 dependencies = [
     { name = "algoliasearch" },
@@ -1411,9 +1411,9 @@ dependencies = [
     { name = "truststore" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/a2d9871368182fc7392681b6df9cb0c0bcff4d62646981d10c929d76bdac319f/lantern-0.16.1.post16.tar.gz", hash = "sha256:a2d9871368182fc7392681b6df9cb0c0bcff4d62646981d10c929d76bdac319f" }
+sdist = { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/d859d8e489efe5b35b3f26bf4add5ff4faac7a13d69b76e690d13c34e67c4ba9/lantern-0.16.1.post30.tar.gz", hash = "sha256:d859d8e489efe5b35b3f26bf4add5ff4faac7a13d69b76e690d13c34e67c4ba9" }
 wheels = [
-    { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/ff451ffbe01cc6e995ba35f9b84aa756c064997fc31e8ee538cfbaa0d5fff3ba/lantern-0.16.1.post16-py3-none-any.whl", hash = "sha256:ff451ffbe01cc6e995ba35f9b84aa756c064997fc31e8ee538cfbaa0d5fff3ba" },
+    { url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/files/187fb22f449e931215e0d62e8f9565a0984afc351eacf420a6131ada12b9763b/lantern-0.16.1.post30-py3-none-any.whl", hash = "sha256:187fb22f449e931215e0d62e8f9565a0984afc351eacf420a6131ada12b9763b" },
 ]
 
 [[package]]
