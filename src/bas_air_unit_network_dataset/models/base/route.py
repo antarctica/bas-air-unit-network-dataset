@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import TYPE_CHECKING, ClassVar, Self
+from warnings import warn
 
 if TYPE_CHECKING:
     from geojson import Feature
@@ -36,6 +38,7 @@ class Route:
     """
 
     _name_max_length: ClassVar[int] = 25
+    _rounding_limit: ClassVar[Decimal] = Decimal("0.001")
 
     name: str
     waypoints: list[Waypoint] = field(default_factory=list)
@@ -72,6 +75,26 @@ class Route:
         return self.waypoints[-1]
 
     @staticmethod
+    def _find_rounding_match(
+        vertex: tuple[float, float], index: dict[tuple[float, float], Waypoint]
+    ) -> Waypoint | None:
+        """
+        Attempt to account for rounding errors due to mismatched coordinate precision between vertexes and waypoints.
+
+        Look for and return a waypoint within a tolerance of the vertex rather than requiring an exact match.
+        """
+        lon, lat = (Decimal(str(value)) for value in vertex)
+        match = None
+        for (wp_lon, wp_lat), waypoint in index.items():
+            dlon = abs(lon - Decimal(str(wp_lon)))
+            dlat = abs(lat - Decimal(str(wp_lat)))
+            if 0 < max(dlon, dlat) <= Route._rounding_limit:
+                if match is not None:
+                    return None
+                match = waypoint
+        return match
+
+    @staticmethod
     def _resolve_waypoints(geom: LineString, waypoints: list[Waypoint]) -> list[Waypoint]:
         """
         Determine waypoints within a route based on waypoint coordinates.
@@ -79,13 +102,38 @@ class Route:
         Finds a waypoint corresponding to each node within a linestring geometry, preserving node order.
 
         Coordinates must therefore:
-        - match exactly, including precision
+        - match exactly, or very closely
         - not overlap
+
+        When matching vertexes to waypoints:
+        - exact coordinate matches are preferred
+        - a waypoint within 0.001 degrees on each axis is used as a fallback match with a warning
+        - non or ambiguous matches raise a `KeyError` for the vertex coordinates
+
+        This nearest neighbour logic is needed due to internal differences in rounding within Arc feature services,
+        where values at a target precision can be rounded differently. E.g. -69.8454999 and -69.8455001 round to
+         -69.845 and -69.846 at three decimal places.
         """
-        _index: dict[tuple[float, float], Waypoint] = {
+        index: dict[tuple[float, float], Waypoint] = {
             (wp.geometry.coordinates[0], wp.geometry.coordinates[1]): wp for wp in waypoints
         }
-        return [_index[(node[0], node[1])] for node in geom.coordinates]
+        resolved = []
+        for node in geom.coordinates:
+            vertex = (node[0], node[1])
+            try:
+                waypoint = index[vertex]
+            except KeyError:
+                waypoint = Route._find_rounding_match(vertex, index)
+                if waypoint is None:
+                    raise
+                corrected = tuple(waypoint.geometry.coordinates[:2])
+                warn(
+                    f"Route vertex {vertex} matched waypoint {waypoint.identifier!r} at {corrected} "
+                    "after correcting a possible rounding mismatch.",
+                    stacklevel=3,
+                )
+            resolved.append(waypoint)
+        return resolved
 
     @classmethod
     def loads_feature(cls, feature: Feature, reference_waypoints: list[Waypoint]) -> Self:

@@ -14,7 +14,7 @@ from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMa
 GEOM_PRECISION = 3
 
 
-def _load_config() -> tuple[int, str, str, str, str, Path]:
+def load_config() -> tuple[int, str, str, str, str, Path]:
     """Load logging, AGOL client credentials, layer IDs and outputs path from environment variables."""
     env = Env()
     env.read_env()
@@ -29,7 +29,7 @@ def _load_config() -> tuple[int, str, str, str, str, Path]:
         )
 
 
-def _init_logging(logging_level: int) -> logging.Logger:
+def init_logging(logging_level: int) -> logging.Logger:
     """Initialise basic logging."""
     logging.basicConfig(
         level=logging_level, format="%(asctime)s [%(levelname)s] %(message)s", handlers=[logging.StreamHandler()]
@@ -39,7 +39,7 @@ def _init_logging(logging_level: int) -> logging.Logger:
     return logger
 
 
-def _get_features(arc_client: ArcGisClient, item_id: str) -> tuple[ArcGisItem, FeatureCollection]:
+def get_features(arc_client: ArcGisClient, item_id: str) -> tuple[ArcGisItem, FeatureCollection]:
     """Get features from an ArcGIS feature layer."""
     item = arc_client.get_item(item_id)
     endpoint = arc_client.get_service_endpoint_for_item(item)
@@ -48,7 +48,7 @@ def _get_features(arc_client: ArcGisClient, item_id: str) -> tuple[ArcGisItem, F
     return item, arc_client.fetch_fs_layer_features_geojson(endpoint, precision=GEOM_PRECISION)
 
 
-def _parse_waypoints(logger: logging.Logger, fc: FeatureCollection) -> list[Waypoint]:
+def parse_waypoints(logger: logging.Logger, fc: FeatureCollection) -> list[Waypoint]:
     """
     Parse feature collection representing waypoints into base Waypoint model instances.
 
@@ -120,11 +120,11 @@ def _load_network(
 ) -> BasAirUnitMainNetwork:
     """Load network from source layers."""
     logger.info("Fetching waypoint features ...")
-    waypoint_item, waypoint_features = _get_features(arc_client=arc_client, item_id=waypoints_id)
-    waypoints = _parse_waypoints(logger=logger, fc=waypoint_features)
+    waypoint_item, waypoint_features = get_features(arc_client=arc_client, item_id=waypoints_id)
+    waypoints = parse_waypoints(logger=logger, fc=waypoint_features)
 
     logger.info("Fetching route features ...")
-    _route_item, route_features = _get_features(arc_client=arc_client, item_id=routes_id)
+    _route_item, route_features = get_features(arc_client=arc_client, item_id=routes_id)
     routes = _parse_routes(logger=logger, fc=route_features, waypoints=waypoints)
 
     last_update = _get_layer_last_update(arc_client=arc_client, item=waypoint_item)
@@ -146,8 +146,8 @@ def _generate_outputs(network: BasAirUnitMainNetwork) -> None:
 
 def main() -> None:
     """Entrypoint."""
-    logging_level, arc_client_id, arc_client_secret, waypoints_id, routes_id, outputs_path = _load_config()
-    logger = _init_logging(logging_level)
+    logging_level, arc_client_id, arc_client_secret, waypoints_id, routes_id, outputs_path = load_config()
+    logger = init_logging(logging_level)
     logger.info("Initialising ...")
 
     arc_client = ArcGisClient(logger=logger, app_client_id=arc_client_id, app_client_secret=arc_client_secret)

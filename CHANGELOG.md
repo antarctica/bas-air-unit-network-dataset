@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fixed
+
+* Route to waypoint matching accounting for rounding differences due to differing source precision
+  [#257](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/257)
+
 ## [0.7.2] - 2026-12-05
 
 ### Removed
