@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+* Exposing formatted date as a public property in BAS Air Unit main network for downstream use
+  [#260](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/260)
+
 ## [0.7.3] - 2026-12-08
 
 ### Fixed

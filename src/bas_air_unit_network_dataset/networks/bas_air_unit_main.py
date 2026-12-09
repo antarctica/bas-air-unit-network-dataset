@@ -37,17 +37,23 @@ class BasAirUnitMainNetwork(Network):
     def __init__(
         self, logger: logging.Logger, update_at: date, output_path: Path, waypoints: list[Waypoint], routes: list[Route]
     ) -> None:
+        """
+        Initialise network.
+
+        Formatted revision date is intentionally made public for use in creating non-dated copies of outputs as
+        snapshots (i.e. `snapshot_name = output_name.replace(network.revision_date_fmt, '')`.
+        """
         super().__init__(waypoints=waypoints, routes=routes)
         self._logger = logger
         self.output_path = output_path
         self._revision_date = update_at
-        self._revision_date_fmt = self._revision_date.strftime("%Y_%m_%d")
+        self.revision_date_fmt = self._revision_date.strftime("%Y_%m_%d")
 
-        self._csv_ddm_name = f"00_WAYPOINTS_DDM_{self._revision_date_fmt}.csv"
-        self._csv_dd_name = f"00_WAYPOINTS_DD_{self._revision_date_fmt}.csv"
-        self._gpx_name = f"00_NETWORK_{self._revision_date_fmt}.gpx"
-        self._fpl_waypoints_name = f"00_WAYPOINTS_{self._revision_date_fmt}.fpl"
-        self._pdf_name = f"00_WAYPOINTS_{self._revision_date_fmt}.pdf"
+        self._csv_ddm_name = f"00_WAYPOINTS_DDM_{self.revision_date_fmt}.csv"
+        self._csv_dd_name = f"00_WAYPOINTS_DD_{self.revision_date_fmt}.csv"
+        self._gpx_name = f"00_NETWORK_{self.revision_date_fmt}.gpx"
+        self._fpl_waypoints_name = f"00_WAYPOINTS_{self.revision_date_fmt}.fpl"
+        self._pdf_name = f"00_WAYPOINTS_{self.revision_date_fmt}.pdf"
 
     @property
     def _fpl_routes(self) -> list[FplRoute]:
