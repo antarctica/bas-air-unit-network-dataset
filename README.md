@@ -93,6 +93,7 @@ Input waypoints and routes are intended to come from GeoJSON feature collections
 For a minimal network of one waypoint used in one route, with required properties only:
 
 ```python
+import sys
 import json
 import logging
 from datetime import date
@@ -103,6 +104,10 @@ import geojson
 from bas_air_unit_network_dataset.models.base.route import Route
 from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
 from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
+
+logger = logging.getLogger("app")
+logger.setLevel(logging.INFO)
+logger.addHandler(logging.StreamHandler(sys.stdout))
 
 # 1. Simulate data
 
@@ -126,7 +131,7 @@ routes_data = {
                 ],
                 "type": "LineString",
             },
-            "properties": {"identifier": "01_A_TO_A"},
+            "properties": {"identifier": "01 A TO A"},
             "type": "Feature",
         }
     ],
@@ -145,13 +150,13 @@ routes = [Route.loads_feature(feature=r, reference_waypoints=waypoints) for r in
 
 # 3. Create network instance with loaded data
 
-logger = logging.getLogger("app")
 updated_at = date.fromisoformat(updated_at_raw)
 network = BasAirUnitMainNetwork(
     logger=logger, update_at=updated_at, output_path=Path("out"), waypoints=waypoints, routes=routes
 )
 
 # 4. Generate outputs
+
 network.dump_waypoints_csv()
 network.dump_network_gpx()
 network.dump_waypoints_fpl()
@@ -159,6 +164,7 @@ network.dump_routes_fpl()
 network.dump_waypoints_report_pdf()
 
 # (debug)
+
 network.log_summary()
 network.log_distribution_context()
 ```
