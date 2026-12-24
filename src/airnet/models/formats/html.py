@@ -3,12 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Self
 
-from bas_air_unit_network_dataset.utils import convert_coordinate_dd_2_ddm_padded
+from airnet.utils import convert_coordinate_dd_2_ddm_padded
 
 if TYPE_CHECKING:
     from datetime import date
 
-    from bas_air_unit_network_dataset.models.base.waypoint import Waypoint as BaseWaypoint
+    from airnet.models.base.waypoint import Waypoint as BaseWaypoint
 
 
 @dataclass

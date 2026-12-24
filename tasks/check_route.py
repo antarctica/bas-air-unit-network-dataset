@@ -9,8 +9,8 @@ from geojson import Feature, FeatureCollection
 from lantern.lib.magic_distribution.arcgis.client import ArcGisClient
 from tasks.output_real_network import GEOM_PRECISION, get_features, init_logging, load_config, parse_waypoints  # local
 
-from bas_air_unit_network_dataset.models.base.route import Route
-from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
+from airnet.models.base.route import Route
+from airnet.models.base.waypoint import Waypoint
 
 
 def _nearest_waypoints(vertex: tuple[float, float], waypoints: list[Waypoint]) -> list[tuple[float, Waypoint]]:

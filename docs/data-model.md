@@ -112,7 +112,7 @@ Route waypoints:
 
 ## Base models
 
-`bas_air_unit_network_dataset.models.base`
+`airnet.models.base`
 
 Python dataclasses implementing the [Waypoint](#waypoints) (`waypoint.Waypoint`) and [Route](#routes) (`route.Route`)
 entities are available as base models.

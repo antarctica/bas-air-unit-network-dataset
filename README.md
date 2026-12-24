@@ -1,4 +1,4 @@
-# BAS Air Unit Network Dataset
+# BAS Air Unit Network Utility (AirNet)
 
 A Python library to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit.
 
@@ -55,14 +55,14 @@ This library requires:
 To install this package via `uv` via a GitLab Python package index:
 
 ```text
-% uv add bas-air-unit-network-dataset --index-url="https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
+% uv add airnet --index-url="https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
 ```
 
 You may need to pin this package to this index if you are using multiple custom indexes:
 
 ```toml
 dependencies = [
-    "bas-air-unit-network-dataset>=0.6.0",
+    "airnet>=0.6.0",
 ]
 
 [[tool.uv.index]]
@@ -77,7 +77,7 @@ bas-air-unit-network-dataset = { index = "airnet" }
 
 This library is intended for use within other applications rather than as a standalone utility.
 
-Functionality is exposed through the `bas_air_unit_network_dataset.networks.bas_air_unit_main.BasAirUnitMainNetwork`
+Functionality is exposed through the `airnet.networks.bas_air_unit_main.BasAirUnitMainNetwork`
 [Network](/docs/networks.md) class, which accepts a list of [Waypoints](/docs/data-model.md#waypoints),
 [Routes](/docs/data-model.md#routes), a last data update date, and an output path. Class methods dump combinations of
 waypoint and route features to files in [Supported Formats](/docs/formats.md#supported-formats) into the output path.
@@ -101,9 +101,9 @@ from pathlib import Path
 
 import geojson
 
-from bas_air_unit_network_dataset.models.base.route import Route
-from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
-from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
+from airnet.models.base.route import Route
+from airnet.models.base.waypoint import Waypoint
+from airnet.networks.bas_air_unit_main import BasAirUnitMainNetwork
 
 logger = logging.getLogger("app")
 logger.setLevel(logging.INFO)

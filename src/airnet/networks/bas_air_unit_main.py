@@ -5,24 +5,24 @@ from typing import TYPE_CHECKING
 
 from gpxpy.gpx import GPX
 
-from bas_air_unit_network_dataset.exporters.fpl.fpl import Fpl
-from bas_air_unit_network_dataset.exporters.html.html import WaypointsReport
-from bas_air_unit_network_dataset.exporters.pdf.pdf import PdfReport
-from bas_air_unit_network_dataset.models.base.network import Network
-from bas_air_unit_network_dataset.models.formats.csv import Waypoint as CsvWaypoint
-from bas_air_unit_network_dataset.models.formats.fpl import Route as FplRoute
-from bas_air_unit_network_dataset.models.formats.fpl import Waypoint as FplWaypoint
-from bas_air_unit_network_dataset.models.formats.gpx import Route as GpxRoute
-from bas_air_unit_network_dataset.models.formats.gpx import Waypoint as GpxWaypoint
-from bas_air_unit_network_dataset.models.formats.html import WaypointsReportWaypoint
+from airnet.exporters.fpl.fpl import Fpl
+from airnet.exporters.html.html import WaypointsReport
+from airnet.exporters.pdf.pdf import PdfReport
+from airnet.models.base.network import Network
+from airnet.models.formats.csv import Waypoint as CsvWaypoint
+from airnet.models.formats.fpl import Route as FplRoute
+from airnet.models.formats.fpl import Waypoint as FplWaypoint
+from airnet.models.formats.gpx import Route as GpxRoute
+from airnet.models.formats.gpx import Waypoint as GpxWaypoint
+from airnet.models.formats.html import WaypointsReportWaypoint
 
 if TYPE_CHECKING:
     import logging
     from datetime import date
     from pathlib import Path
 
-    from bas_air_unit_network_dataset.models.base.route import Route
-    from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
+    from airnet.models.base.route import Route
+    from airnet.models.base.waypoint import Waypoint
 
 
 class BasAirUnitMainNetwork(Network):

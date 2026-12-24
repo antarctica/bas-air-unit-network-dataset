@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from geojson import Feature
     from geojson.geometry import LineString
 
-    from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
+    from airnet.models.base.waypoint import Waypoint
 
 
 @dataclass

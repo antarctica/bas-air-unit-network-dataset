@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, Self
 from gpxpy.gpx import GPXRoute, GPXRoutePoint, GPXWaypoint
 
 if TYPE_CHECKING:
-    from bas_air_unit_network_dataset.models.base.route import Route as BaseRoute
-    from bas_air_unit_network_dataset.models.base.waypoint import Waypoint as BaseWaypoint
+    from airnet.models.base.route import Route as BaseRoute
+    from airnet.models.base.waypoint import Waypoint as BaseWaypoint
 
 
 @dataclass

@@ -6,9 +6,9 @@ from pathlib import Path
 import geojson
 from geojson import FeatureCollection, GeoJSON
 
-from bas_air_unit_network_dataset.models.base.route import Route
-from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
-from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
+from airnet.models.base.route import Route
+from airnet.models.base.waypoint import Waypoint
+from airnet.networks.bas_air_unit_main import BasAirUnitMainNetwork
 
 GEOM_PRECISION = 3
 

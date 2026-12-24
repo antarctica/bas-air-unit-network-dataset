@@ -5,7 +5,7 @@ runways).
 
 ## Network Model
 
-`bas_air_unit_network_dataset.models.base.network.Network`
+`airnet.models.base.network.Network`
 
 A [Base](/docs/data-model.md#base-models) is available, intended as a super class for per network classes providing
 specific functionality.
@@ -14,7 +14,7 @@ These subclasses SHOULD define methods to generate/render and save outputs for r
 
 ## BAS Air Unit travel network
 
-`bas_air_unit_network_dataset.networks.bas_air_unit_main.BasAirUnitMainNetwork`
+`airnet.networks.bas_air_unit_main.BasAirUnitMainNetwork`
 
 > [!NOTE]
 > This is the only network supported by this library.
