@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Renaming project and package name to *AirNet* for consistency
   [#263](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/#263)
 
+### Added
+
+* UV workspace for automation package
+
+### Changed
+
+* Upgrading Python dependencies
+  [#264](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/264)
+
 ## [0.7.4] - 2026-12-09
 
 ### Changed

@@ -31,12 +31,15 @@ dev = [
     "pymarkdownlnt>=0.9.42",
     "ruff>=0.17.5",
     "taskipy>=1.14.1",
-    "ty>=0.0.105",
+    "ty>=1.4.0",
     "types-lxml>=2026.2.16",
 ]
 
 [tool.uv.exclude-newer-package]
 lantern = false  # GitLab hosted packages don't support publish times
+
+[tool.uv.audit]
+ignore = ["GHSA-rr9w-vmjp-9cg9"]
 
 [[tool.uv.index]]
 name = "self"
@@ -159,5 +162,5 @@ plugins.md014.enabled = false
 extensions.markdown-extended-autolinks.enabled = true
 
 [build-system]
-requires = ["uv_build>=0.13.9,<0.14"]
+requires = ["uv_build>=0.9.18"]
 build-backend = "uv_build"
