@@ -19,10 +19,6 @@ dependencies = [
     "weasyprint>=70.0,<71.0",
 ]
 
-[project.urls]
-Homepage = "https://github.com/antarctica/bas-air-unit-network-dataset"
-Repository = "https://github.com/antarctica/bas-air-unit-network-dataset"
-
 [dependency-groups]
 dev = [
     "dunamai>=1.26.5",
@@ -53,6 +49,9 @@ url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple"
 
 [tool.uv.sources]
 lantern = { index = "lantern" }
+
+[tool.uv.workspace]
+members = ["packages/*"]
 
 [tool.taskipy.variables]
 docs_targets = "docs/ README.md CHANGELOG.md"
@@ -160,6 +159,9 @@ plugins.md013.line_length = 120
 plugins.md013.code_blocks = false
 plugins.md014.enabled = false
 extensions.markdown-extended-autolinks.enabled = true
+
+[tool.ty.environment]
+python = ".venv"
 
 [build-system]
 requires = ["uv_build>=0.9.18"]

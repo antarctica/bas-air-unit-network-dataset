@@ -1,0 +1,54 @@
+[project]
+name = "airnet-automation"
+version = "0.1.0"
+description = "A Python end to end workflow to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [
+    { name = "Felix Fennell", email = "felnne@bas.ac.uk" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "airnet >= 0.7.4",
+    "lantern >= 0.16.0.post36",
+    "sentry-sdk>=2.71.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.5",
+]
+
+[tool.uv.exclude-newer-package]
+lantern = false  # GitLab hosted packages don't support publish times
+
+[[tool.uv.index]]
+name = "self"
+url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
+publish-url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi"
+explicit = true
+
+[[tool.uv.index]]
+name = "lantern"
+url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple"
+
+[tool.uv.sources]
+airnet = { workspace = true }
+lantern = { index = "lantern" }
+
+[tool.ruff]
+src = ["src"]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint.per-file-ignores]
+# config.py          |   D401 | ignore imperative mood in docstrings (too unreliable)
+# config.py          |   N802 | ignore use of upper case method names
+"config.py" = ["D401", "N802"]
+
+[tool.ty.src]
+include = ["src", "main.py"]
+
+[build-system]
+requires = ["uv_build>=0.9.18"]
+build-backend = "uv_build"
