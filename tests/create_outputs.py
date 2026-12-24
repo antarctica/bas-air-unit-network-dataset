@@ -39,7 +39,7 @@ def _split_geojson(source: Path) -> tuple[FeatureCollection, FeatureCollection]:
     waypoints = FeatureCollection(features=[])
     routes = FeatureCollection(features=[])
     with source.open() as f:
-        fc = geojson.load(f, object_hook=partial(_decode_geojson, precision=GEOM_PRECISION))
+        fc = geojson.load(f, object_hook=partial(_decode_geojson, precision=GEOM_PRECISION))  # type: ignore[bad-argument-type]
         for feat in fc.features:
             if feat.properties["feature_type"] == "waypoint":
                 waypoints.features.append(feat)

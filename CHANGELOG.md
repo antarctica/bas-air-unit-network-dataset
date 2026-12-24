@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Added
 
 * UV workspace for automation package
+  [#262](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/262)
 
 ### Changed
 
