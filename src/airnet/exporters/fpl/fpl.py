@@ -10,10 +10,10 @@ from typing import TYPE_CHECKING
 from lxml.etree import Element, ElementTree
 from lxml.etree import tostring as element_string
 
-from bas_air_unit_network_dataset.exporters.fpl import Namespaces
+from airnet.exporters.fpl import Namespaces
 
 if TYPE_CHECKING:
-    from bas_air_unit_network_dataset.models.formats.fpl import Route, Waypoint
+    from airnet.models.formats.fpl import Route, Waypoint
 
 
 class Fpl:
@@ -59,7 +59,7 @@ class Fpl:
 
     def __init__(self, waypoints: list[Waypoint] | None = None, route: Route | None = None) -> None:
         """Create FPL, with either a set of waypoints (type 1 files) or a route (type 2)."""
-        with resource_path("bas_air_unit_network_dataset.exporters.fpl", "__init__.py") as path:
+        with resource_path("airnet.exporters.fpl", "__init__.py") as path:
             self.schema_path = path.parent.joinpath("schemas/garmin/FlightPlanv1.xsd")
 
         self._waypoints: list[Waypoint] = waypoints or []

@@ -4,12 +4,12 @@ from typing import TYPE_CHECKING
 
 from jinja2 import Environment, PackageLoader
 
-from bas_air_unit_network_dataset.models.base.categories import Categories
+from airnet.models.base.categories import Categories
 
 if TYPE_CHECKING:
     from datetime import date
 
-    from bas_air_unit_network_dataset.models.formats.html import WaypointsReportWaypoint
+    from airnet.models.formats.html import WaypointsReportWaypoint
 
 
 class WaypointsReport:
@@ -21,13 +21,13 @@ class WaypointsReport:
     The revision date identifies when the source data was last updated.
     """
 
-    templates_ref = "bas_air_unit_network_dataset.resources.templates"
+    templates_ref = "airnet.resources.templates"
     template_name = "air_unit_waypoints.j2"
     title = "Air Unit Waypoints"
 
     def __init__(self, waypoints: list[WaypointsReportWaypoint], revision_date: date) -> None:
         self._jinja = Environment(
-            loader=PackageLoader(package_name="bas_air_unit_network_dataset.exporters.html", package_path="templates"),
+            loader=PackageLoader(package_name="airnet.exporters.html", package_path="templates"),
             autoescape=True,
         )
         self._waypoints = waypoints

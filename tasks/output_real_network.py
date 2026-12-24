@@ -7,9 +7,9 @@ from geojson import FeatureCollection, Point
 from lantern.lib.magic_distribution.arcgis.client import ArcGisClient
 from lantern.lib.magic_distribution.arcgis.gis.dataclasses import Item as ArcGisItem
 
-from bas_air_unit_network_dataset.models.base.route import Route
-from bas_air_unit_network_dataset.models.base.waypoint import Waypoint
-from bas_air_unit_network_dataset.networks.bas_air_unit_main import BasAirUnitMainNetwork
+from airnet.models.base.route import Route
+from airnet.models.base.waypoint import Waypoint
+from airnet.networks.bas_air_unit_main import BasAirUnitMainNetwork
 
 GEOM_PRECISION = 3
 

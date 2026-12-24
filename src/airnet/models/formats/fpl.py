@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING, ClassVar, Self
 
 from lxml.etree import Element, SubElement
 
-from bas_air_unit_network_dataset.exporters.fpl import Namespaces
-from bas_air_unit_network_dataset.exporters.fpl.utils import upper_alphanumeric_only, upper_alphanumeric_space_only
+from airnet.exporters.fpl import Namespaces
+from airnet.exporters.fpl.utils import upper_alphanumeric_only, upper_alphanumeric_space_only
 
 if TYPE_CHECKING:
-    from bas_air_unit_network_dataset.models.base.route import Route as BaseRoute
-    from bas_air_unit_network_dataset.models.base.waypoint import Waypoint as BaseWaypoint
+    from airnet.models.base.route import Route as BaseRoute
+    from airnet.models.base.waypoint import Waypoint as BaseWaypoint
 
 
 class WaypointType(Enum):

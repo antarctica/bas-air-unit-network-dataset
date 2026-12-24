@@ -33,7 +33,7 @@ Outputs produced for each format:
 
 ## Format models
 
-`bas_air_unit_network_dataset.models.formats`
+`airnet.models.formats`
 
 Python dataclasses for each format are used to implement format specific conventions and logic for
 [Base Entities](/docs/data-model.md#base-models). These classes include:
@@ -46,7 +46,7 @@ Python dataclasses for each format are used to implement format specific convent
 
 ## Exporters
 
-`bas_air_unit_network_dataset.exporters`
+`airnet.exporters`
 
 Where possible, in-built or third-party packages are used for generating outputs in each format.
 

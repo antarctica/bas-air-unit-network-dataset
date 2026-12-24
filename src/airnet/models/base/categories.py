@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bas_air_unit_network_dataset.models.base.category import CATEGORY_COLOURS, DEFAULT_CATEGORY_COLOUR, Category
+from airnet.models.base.category import CATEGORY_COLOURS, DEFAULT_CATEGORY_COLOUR, Category
 
 
 class Categories:

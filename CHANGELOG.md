@@ -1,4 +1,4 @@
-# BAS Air Unit Network Dataset - Change log
+# BAS Air Unit Network Utility (AirNet) - Change log
 
 All notable changes to this project will be documented in this file.
 
@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 <!-- pyml disable no-duplicate-heading,no-duplicate-header -->
 
 ## [Unreleased]
+
+### Changed [BREAKING!]
+
+* Renaming project and package name to *AirNet* for consistency
+  [#263](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/#263)
 
 ## [0.7.4] - 2026-12-09
 
