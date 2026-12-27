@@ -1,11 +1,13 @@
 # BAS Air Unit Network Utility (AirNet)
 
-A Python library to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit.
+A Python library and workflow to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit.
 
 ## Overview
 
-Library to create outputs for a network of routes and waypoints forming the main travel network used by the British
-Antarctic Survey (BAS) Air Unit, in a variety of formats.
+This project consists of:
+
+- a library to create outputs for a network of routes and waypoints in a variety of formats
+- a workflow to update a data catalogue record with deposited outputs created from source data using the library
 
 <!-- pyml disable md028 -->
 > [!NOTE]
@@ -14,8 +16,8 @@ Antarctic Survey (BAS) Air Unit, in a variety of formats.
 > project members respectively. Contact the [Project Maintainer](#project-maintainer) to request access.
 
 > [!NOTE]
-> This project is further focused on the needs of the Air Unit and their main travel network, with outputs tailored to
-> Air Unit requirements, limitations and conventions.
+> This project is further focused on the needs of the BAS Air Unit and their main travel network, with outputs
+> tailored to Air Unit requirements, constraints and conventions.
 <!-- pyml enable md028 -->
 
 ### Background
@@ -26,33 +28,33 @@ reference.
 
 > [!TIP]
 > BAS staff can read more about this background in
-[MAGIC/ops-support#134 🛡](https://gitlab.data.bas.ac.uk/MAGIC/ops-support/-/issues/134).
+> [MAGIC/ops-support#134 🛡](https://gitlab.data.bas.ac.uk/MAGIC/ops-support/-/issues/134).
 
-### Limitations
+### Access
 
-This service has a number of limitations, including:
-
-* the Air Unit Network utility does not support multiple, or additional, networks
-* the Air Unit Network utility does not require route names to follow the required naming convention ⚠️
-* the Air Unit Network utility does not require waypoint identifiers to be unique across all waypoints
+> [!TIP]
+> Current travel network outputs are available to authorised users from the
+> [BAS Data Catalogue](https://data.bas.ac.uk/items/38406391-12ed-4a0d-8145-12c541856e5d).
 
 ### Intended device support
 
 [FPL](/docs/formats.md#fpl) outputs are intended for:
 
-* Garmin 950 GPS units fitted to BAS aircraft
-* Garmin 660 GPS units used by BAS pilots
+- Garmin 950 GPS units fitted to BAS aircraft
+- Garmin 660 GPS units used by BAS pilots
 
-## Install
+## Installation
 
-This library requires:
+### Core library installation
 
-* Python 3.12+
-* `libxml2` and the `xmllint` binary available on your `$PATH`, for validating FPL outputs
-* `weasyprint` [Dependencies](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation), for
+The core `airnet` library requires:
+
+- Python 3.12+
+- `libxml2` and the `xmllint` binary available on your `$PATH`, for validating FPL outputs
+- `weasyprint` [Dependencies](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation), for
    generating PDF outputs
 
-To install this package via `uv` via a GitLab Python package index:
+To install the core library via `uv` via a GitLab Python package index:
 
 ```text
 % uv add airnet --index-url="https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
@@ -70,10 +72,29 @@ name = "airnet"
 url = "https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
 
 [tool.uv.sources]
-bas-air-unit-network-dataset = { index = "airnet" }
+airnet = { index = "airnet" }
 ```
 
+### Automation installation
+
+The [E2E workflow](/docs/workflow.md) is provided as a separate `airnet-automation` package, which depends on:
+
+- the [Core Library](#core-library-installation)
+- the [Lantern 🏮](https://github.com/antarctica/lantern) data catalogue
+
+To install the core library via `uv` via a GitLab Python package index:
+
+```text
+% uv add airnet-automation --index-url="https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
+```
+
+> [!TIP]
+> See the [Core Library](#core-library-installation) for configuring this index in a `pyproject.toml` file, replacing
+> `airnet = { index = "airnet" }` with `airnet-automation`.
+
 ## Usage
+
+### Core library usage
 
 This library is intended for use within other applications rather than as a standalone utility.
 
@@ -88,7 +109,7 @@ Input waypoints and routes are intended to come from GeoJSON feature collections
 > [!TIP]
 > It is strongly recommended to set a consistent coordinate precision when loading from GeoJSON.
 
-### Example
+### Core library example
 
 For a minimal network of one waypoint used in one route, with required properties only:
 
@@ -187,7 +208,7 @@ out/
 5 directories, 6 files
 ```
 
-### Real network verification
+#### Real network verification
 
 To generate outputs for the real travel network for verification:
 
@@ -208,7 +229,7 @@ AIRNET_VERIFY_AGOL_LAYER_ID_WAYPOINTS="x"
 AIRNET_VERIFY_AGOL_LAYER_ID_ROUTES="x"
 ```
 
-### Route waypoint matching troubleshooting
+#### Route waypoint matching troubleshooting
 
 If a route fails to load due to waypoints not matching vertexes,
 
@@ -221,9 +242,24 @@ If a route fails to load due to waypoints not matching vertexes,
 % uv run task check-route --index 13`
 ```
 
+### Automation usage
+
+The [E2E Workflow](/docs/workflow.md) is intended to be run as a geoprocessing service, triggered when source data
+changes.
+
+> [!IMPORTANT]
+> This geoprocessing service has not been deployed yet and so this workflow must currently be run manually and locally.
+
+### Automation example
+
+See `packages.airnet_automation.main::main` for an [Example](/docs/workflow.md#workflow-entrypoint) of how the workflow
+can be called.
+
 ## Implementation
 
-See [Data Model](/docs/data-model.md) and [Formats](/docs/formats.md) documentation.
+See [Data Model](/docs/data-model.md) and [Formats](/docs/formats.md) documentation for the core library.
+
+See [Workflow](/docs/workflow.md) documentation for the end-to-end (E2E) workflow.
 
 ## Developing
 
@@ -231,15 +267,18 @@ See [Development](/docs/dev.md) documentation.
 
 ## Releases
 
-* [all releases 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases)
-* [latest release 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases/permalink/latest)
+- [all releases 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases)
+- [latest release 🛡](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/releases/permalink/latest)
+
+> [!NOTE]
+> Starting in version 0.8.0, this project consists of multiple packages released together as a unified version.
 
 ## Related projects
 
 Key related projects:
 
-* [Operations GIS 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/operations/operations-gis)
-* [Lantern 🏮 (🛡)️](https://gitlab.data.bas.ac.uk/MAGIC/lantern)
+- [Operations GIS 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/operations/operations-gis)
+- [Lantern 🏮 (🛡)️](https://gitlab.data.bas.ac.uk/MAGIC/lantern)
 
 ## Project maintainer
 

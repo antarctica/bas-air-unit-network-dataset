@@ -1,4 +1,4 @@
-# BAS Air Unit Network Dataset - Networks
+# BAS Air Unit Network Utility (AirNet) - Networks
 
 Networks combine a set of waypoint and route features into a named entity (e.g. a network of project sites vs. station
 runways).

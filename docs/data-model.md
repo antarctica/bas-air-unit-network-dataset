@@ -1,4 +1,4 @@
-# BAS Air Unit Network Dataset - Data model
+# BAS Air Unit Network Utility (AirNet) - Data model
 
 ## Waypoints
 

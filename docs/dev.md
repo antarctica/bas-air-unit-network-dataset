@@ -1,4 +1,4 @@
-# BAS Air Unit Network Dataset - Development
+# BAS Air Unit Network Utility (AirNet) - Development
 
 ## Local development environment
 
@@ -27,18 +27,38 @@ Setup:
 % uv sync --all-groups
 ```
 
+## Project structure
+
+This project consists of multiple packages using a UV
+[Workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/).
+
+The `airnet` package acts as the workspace root with additional packages defined in `packages/`.
+
+> [!NOTE]
+> Packages are distributed separately within the same GitLab Python package registry corresponding to this project.
+>
+> All packages are versioned and released together.
+
 ## Development tasks
 
 [Taskipy](https://github.com/taskipy/taskipy?tab=readme-ov-file#general) is used to define development tasks, such as
 running tests. These tasks are akin to NPM scripts or similar concepts.
 
-Run `task --list` (or `uv run task --list`) for available commands.
+Tasks are defined in a `pyproject.toml` file under the `[tool.taskipy.tasks]` section. Tasks are
+[Package](#project-structure) specific but may be configured to act workspace wide (e.g. the _release_ task).
+
+Run `task --list` (or `uv run task --list`) from a directory containing a `pyproject.toml` file for available tasks.
 
 Run `task [task]` (`uv run task [task]`) to run a specific task.
+
+<!-- pyml disable md028 -->
+> [!NOTE]
+> By convention, tasks that run at a [Workspace](#project-structure) level are defined in the root project.
 
 > [!TIP]
 > If offline, use `uv run --offline task ...` to avoid lookup errors trying to the unconstrained build system
 > requirements in `pyproject.toml`, which is a [Known Issue](https://github.com/astral-sh/uv/issues/5190) within UV.
+<!-- pyml enable md028 -->
 
 ## Contributing
 
@@ -46,6 +66,15 @@ All changes except minor tweaks (typos, comments, etc.) MUST:
 
 - be included in the [Change Log](/CHANGELOG.md)
 - comply with the [Linting](#linting) and [Testing](#testing) requirements as enforced in [CI](#continuous-integration)
+
+To create a prerelease package, run `uv run task release major|minor|patch --prerelease` from the root package.
+
+For example, to create a prerelease of the next minor version after _0.7.4_ use `release minor --prerelease` to set
+_0.8.0dev1_. Run again for _0.8.0dev2_ etc.
+
+> [!NOTE]
+> Prereleases should be tagged with their exact version prefixed with `v` (for example, `v0.8.0dev3`), which will
+> trigger package publishing but not a GitLab release (as no change log will exist).
 
 ## Python version
 
@@ -56,7 +85,7 @@ The minimum Python version is 3.12 for compatibility with BAS IT servers.
 ### Vulnerability scanning
 
 The [`uv audit`](https://docs.astral.sh/uv/reference/cli/#uv-audit) command checks for known vulnerabilities in
-packages using a range of sources, including GitHub and the
+dependencies across all workspace packages using a range of sources, including GitHub and the
 [Python Packaging Advisory Database](https://github.com/pypa/advisory-database).
 
 > [!WARNING]
@@ -75,29 +104,56 @@ to allow fixing in a standalone MR.
 ### Ty
 
 [Ty](https://docs.astral.sh/ty/) is used for static type checking in main application Python files (not tests, etc.).
-Default options are used. Type checks are run automatically in [Continuous Integration](#continuous-integration) and
-via [Prek](#prek).
+
+> [!NOTE]
+> Non-root [Packages](#project-structure) MUST configure the virtual environment to use in a `pyproject.toml` file {1}.
+
+Type checks are run automatically in [Continuous Integration](#continuous-integration) and via [Prek](#prek).
 
 > [!TIP]
-> To check types manually run the `types` [Development Task](#development-tasks).
+> To check types manually run the `types` [Development Task](#development-tasks) for a workspace package.
+
+{1}
+
+```toml
+[tool.ty.environment]
+python = "../../.venv"
+```
 
 ### Ruff
 
-[Ruff](https://docs.astral.sh/ruff/) is used to lint and format Python files. Specific checks and config options are
-set in [`pyproject.toml`](/pyproject.toml). Linting checks are run automatically in
-[Continuous Integration](#continuous-integration) and via [Prek](#prek).
+[Ruff](https://docs.astral.sh/ruff/) is used to lint and format Python files.
+
+Specific checks and settings are configured in the root package [`pyproject.toml`](/pyproject.toml).
+
+> [!NOTE]
+> Non-root [Packages](#project-structure) SHOULD extend the ruff config for consistency {1}. Package specific per file
+> ignores and other local options CAN be added where relevant.
+
+Linting checks are run automatically in [Continuous Integration](#continuous-integration) and via [Prek](#prek).
 
 > [!TIP]
-> To check linting manually run the `lint` [Development Task](#development-tasks), for formatting run the `format` task.
+> To check linting manually run the `lint`, or for formatting `format`, [Development Task](#development-tasks) for a
+> workspace package.
+
+{1}
+
+```toml
+[tool.ruff]
+src = ["src"]
+extend = "../../pyproject.toml"
+```
 
 ### Markdown
 
-[PyMarkdown](https://pymarkdown.readthedocs.io/en/latest/) is used to lint Markdown files. Specific checks and config
-options are set in [`pyproject.toml`](/pyproject.toml). Linting checks are run automatically in
-[Continuous Integration](#continuous-integration) and via [Prek](#prek).
+[PyMarkdown](https://pymarkdown.readthedocs.io/en/latest/) is used to lint Markdown files.
+
+Specific checks and settings are configured in the root package [`pyproject.toml`](/pyproject.toml).
+
+Linting checks are run automatically in [Continuous Integration](#continuous-integration) and via [Prek](#prek).
 
 > [!TIP]
-> To check linting manually run the `markdown` [Development Task](#development-tasks).
+> To check linting manually run the `markdown` [Development Task](#development-tasks) from the root package.
 
 ### Editorconfig
 
@@ -108,6 +164,9 @@ For consistency, it's strongly recommended to configure your IDE or other editor
 
 A [Prek](https://prek.j178.dev) git pre-commit hook is configured in `prek.toml`.
 
+> [!NOTE]
+> Prek is [Workspace](#project-structure) agnostic.
+
 To update configured hooks:
 
 ```shell
@@ -115,12 +174,13 @@ To update configured hooks:
 ```
 
 > [!TIP]
-> To run Prek checks against all files manually, run the `prek` [Development Task](#development-tasks).
+> To run Prek checks against all files manually, run the `prek` [Development Task](#development-tasks) from the root
+> package.
 
 ## Testing
 
-Basic end-to-end tests are performed automatically in [Continuous Integration](#continuous-integration) to check a
-[Test Network](#test-network) can be generated:
+Basic end-to-end tests for the core library (root package) are performed automatically in
+[Continuous Integration](#continuous-integration) to check a [Test Network](#test-network) can be generated:
 
 ```text
 % task test-outputs
@@ -153,7 +213,7 @@ use the unsuffixed references.
 
 ### Test network
 
-A network consisting of 12 waypoints and 3 routes is used to:
+A network consisting of 12 waypoints and 3 routes is used to test the core library (root package):
 
 1. test various edge cases
 2. provide consistency for repeatable testing
