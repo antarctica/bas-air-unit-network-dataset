@@ -67,6 +67,15 @@ All changes except minor tweaks (typos, comments, etc.) MUST:
 - be included in the [Change Log](/CHANGELOG.md)
 - comply with the [Linting](#linting) and [Testing](#testing) requirements as enforced in [CI](#continuous-integration)
 
+To create a prerelease package, run `uv run task release major|minor|patch --prerelease` from the root package.
+
+For example, to create a prerelease of the next minor version after _0.7.4_ use `release minor --prerelease` to set
+_0.8.0dev1_. Run again for _0.8.0dev2_ etc.
+
+> [!NOTE]
+> Prereleases should be tagged with their exact version prefixed with `v` (for example, `v0.8.0dev3`), which will
+> trigger package publishing but not a GitLab release (as no change log will exist).
+
 ## Python version
 
 The minimum Python version is 3.12 for compatibility with BAS IT servers.
