@@ -31,6 +31,9 @@ dev = [
     "types-lxml>=2026.2.16",
 ]
 
+[tool.uv]
+exclude-newer = "7d"
+
 [tool.uv.exclude-newer-package]
 lantern = false  # GitLab hosted packages don't support publish times
 
@@ -54,23 +57,26 @@ lantern = { index = "lantern" }
 members = ["packages/*"]
 
 [tool.taskipy.variables]
-docs_targets = "docs/ README.md CHANGELOG.md"
+docs_targets = "docs/ packages/*/README.md README.md CHANGELOG.md"
 types_targets = "src/"
 targets = "src/ tasks/ tests/"
 
 [tool.taskipy.tasks]
-# generic dev
+# generic (workspace)
+markdown = { cmd = "pymarkdown scan --recurse {docs_targets}", help = "Lint docs", use_vars = true }
+prek = { cmd = "prek run --all-files", help = "Run pre-hooks hooks on all files using Prek" }
+# app dev (workspace)
+release = { cmd = "python -m tasks.release", help = "Prepapre app release" }
+
+# generic dev (package specific)
 build = { cmd = "uv build", help = "Build app package" }
 format = { cmd = "ruff format {targets}", help = "Format app", use_vars = true }
 lint = { cmd = "ruff check {targets}", help = "Lint app", use_vars = true }
 types = { cmd = "ty check {types_targets}", help = "Type check app", use_vars = true }
-markdown = { cmd = "pymarkdown scan --recurse {docs_targets}", help = "Lint docs", use_vars = true }
-prek = { cmd = "prek run --all-files", help = "Run pre-hooks hooks on all files using Prek" }
-audit = { cmd = "uv audit --frozen", help = "Check for insecure dependencies" }
-outdated = { cmd = "uv tree --all-groups --outdated --depth=1", help = "List outdated directed dependencies" }
-# app dev
-release = { cmd = "python -m tasks.release", help = "Prepapre app release" }
+audit = { cmd = "uv audit --locked", help = "Check for insecure app dependencies" }
+outdated = { cmd = "uv tree --all-groups --outdated --depth=1", help = "List outdated direct app dependencies" }
 version = { cmd = "uv version", help = "Show app version" }
+# app dev (package specific)
 verify = { cmd = "echo '!! run `uv run python tasks/verify_real_network.py` (taskipy cannot load PDF libs)'", help = "Generate outputs for real network" }
 check-route = { cmd = "python tasks/check_route.py", help = "Troubleshoot loading a specific route"}
 test-outputs = { cmd = "echo '!! run `uv run python tests/create_outputs.py` (taskipy cannot load PDF libs)'", help = "Generate outputs for test network" }
@@ -159,9 +165,6 @@ plugins.md013.line_length = 120
 plugins.md013.code_blocks = false
 plugins.md014.enabled = false
 extensions.markdown-extended-autolinks.enabled = true
-
-[tool.ty.environment]
-python = ".venv"
 
 [build-system]
 requires = ["uv_build>=0.9.18"]

@@ -10,8 +10,12 @@ from typing import Literal
 
 from dunamai import Style, Version
 
-__VERSION__ = "0.4.0"  # of this release workflow, not the project
+__VERSION__ = "0.5.0"  # of this release workflow, not the project
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _get_workspace_packages() -> list[Path]:
+    return [p for p in PROJECT_ROOT.joinpath("packages").iterdir() if (p / "pyproject.toml").exists()]
 
 
 def _bump_change_log_version(version: str, breaking: bool = False) -> None:
@@ -44,6 +48,15 @@ def _bump_uv(version: str | None = None, bump: Literal["major", "minor", "patch"
     except subprocess.CalledProcessError as e:
         print(f"Error setting 'uv version': {e.stderr}")
         raise
+
+    for pkg in _get_workspace_packages():
+        pkg_set_args = [*set_args, "--directory", str(pkg)]
+        try:
+            subprocess.run(pkg_set_args, check=True, capture_output=True, text=True)  # noqa: S603
+        except subprocess.CalledProcessError as e:
+            print(f"Error setting 'uv version' for {pkg.name}: {e.stderr}")
+            raise
+
     try:
         out = subprocess.run(["uv", "version", "--short"], check=True, capture_output=True, text=True)
         return out.stdout.strip()

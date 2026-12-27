@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+> [!NOTE]
+> Starting in version 0.8.0, this projects consists of multiple packages using a UV workspace.
+>
+> All packages are tracked and versioned together via this change log.
+
 <!--suppress MarkdownUnresolvedLinkLabel -->
 <!-- pyml disable no-duplicate-heading,no-duplicate-header -->
 
@@ -24,6 +29,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 * Upgrading Python dependencies
   [#264](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/264)
+* Various improvements to CI/CD config
+  [#265](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/265)
 
 ## [0.7.4] - 2026-12-09
 
