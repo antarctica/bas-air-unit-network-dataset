@@ -142,7 +142,6 @@ markdown:
         - 'README.md'
         - 'CHANGELOG.md'
         - 'docs/**/*.md'
-        - 'packages/*/README.md'
         - 'pyproject.toml'
         - 'uv.lock'
         - '.gitlab-ci.yml'

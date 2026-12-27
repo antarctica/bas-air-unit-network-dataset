@@ -57,7 +57,7 @@ lantern = { index = "lantern" }
 members = ["packages/*"]
 
 [tool.taskipy.variables]
-docs_targets = "docs/ packages/*/README.md README.md CHANGELOG.md"
+docs_targets = "docs/ README.md CHANGELOG.md"
 types_targets = "src/"
 targets = "src/ tasks/ tests/"
 
