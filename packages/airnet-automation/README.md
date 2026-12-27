@@ -1,3 +1,0 @@
-# BAS Air Unit Network Utility (AirNet) Automation
-
-...

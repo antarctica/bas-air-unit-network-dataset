@@ -236,7 +236,7 @@ dev = [
 
 [[package]]
 name = "airnet-automation"
-version = "0.1.0"
+version = "0.7.4"
 source = { editable = "packages/airnet-automation" }
 dependencies = [
     { name = "airnet" },
@@ -247,6 +247,8 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "ruff" },
+    { name = "taskipy" },
+    { name = "ty" },
 ]
 
 [package.metadata]
@@ -257,7 +259,11 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "ruff", specifier = ">=0.17.5" }]
+dev = [
+    { name = "ruff", specifier = ">=0.17.5" },
+    { name = "taskipy", specifier = ">=1.14.1" },
+    { name = "ty", specifier = ">=1.4.0" },
+]
 
 [[package]]
 name = "algoliasearch"

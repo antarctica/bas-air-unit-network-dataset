@@ -12,14 +12,20 @@ stages:
 
 variables:
   # UV
-  UV_VERSION: "0.13.9"
+  UV_VERSION: "0.14.0"
   PYTHON_VERSION: "3.12"
   UV_PYTHON_PREFERENCE: "only-managed"
+  UV_NO_SYNC: "1"
+  UV_LOCKED: "1"
   BASE_LAYER: trixie-slim
   UV_LINK_MODE: copy
+  PKG_ROOT: "airnet"
+  PKG_AUTO: "airnet-automation"
+  PKG_AUTO_PATH: "packages/$PKG_AUTO"
 
   # Task runner
-  TASK_BIN: "uv run task"
+  TASK_BIN_ROOT: "uv run --package $PKG_ROOT task"
+  TASK_BIN_AUTOMATION: "uv --directory packages/$PKG_AUTO run task"
 
   # Secrets (set in GitLab CI/CD settings)
   # - PROJECT_ACCESS_TOKEN
@@ -29,32 +35,25 @@ variables:
 image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
 
 .before_script_python: &before_script_python
-  # setup OS packages
-  - apt-get update && apt-get install -y tree libxml2-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
-  # setup quickxor C extension dependencies
+  # setup quickxor C extension OS dependencies
   - apt-get update && apt-get install -y --no-install-recommends build-essential
 
   # setup UV
   - uv --version
-
-  # setup app deps
-  - uv sync --frozen --all-groups --python $PYTHON_VERSION
+  - uv sync --all-packages --all-groups --python "$PYTHON_VERSION"
   - uv run python --version
 
-.before_script_release: &before_script_release
-  - apk add --no-cache curl jq
+## Jobs
 
-test:
+test_root:
   stage: 🧪 test
   needs: []
   before_script:
     - *before_script_python
-    - apt-get install -y --no-install-recommends diff-pdf-wx
+    - apt-get install -y --no-install-recommends diff-pdf-wx libxml2-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
   script:
     - uv run python tests/create_outputs.py
     - uv run python tests/compare_outputs.py
-  variables:
-    SOURCE_DATE_EPOCH: '0'
   artifacts:
     when: always
     paths:
@@ -65,23 +64,14 @@ test:
     -
       changes:
         - 'src/**/*.py'
+        - 'src/**/*.xsd'
+        - 'src/**/*.j2'
         - 'tests/**/*.py'
+        - 'tests/resources/test-network/**/*.*'
         - 'pyproject.toml'
         - 'uv.lock'
-      if: '$CI_COMMIT_BRANCH != "main" && $CI_COMMIT_TAG == null'
-
-ty:
-  stage: 📋 lint
-  needs: []
-  before_script:
-    - *before_script_python
-  script:
-    - $TASK_BIN types
-  rules:
-    -
-      changes:
-        - '**/*.py'
-      if: '$CI_COMMIT_BRANCH != "main" && $CI_COMMIT_TAG == null'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 ruff:
   stage: 📋 lint
@@ -89,28 +79,55 @@ ruff:
   before_script:
     - *before_script_python
   script:
-    - $TASK_BIN lint
-    - $TASK_BIN format --check
+    - $TASK_BIN_ROOT lint
+    - $TASK_BIN_ROOT format --check
+    - $TASK_BIN_AUTOMATION lint
+    - $TASK_BIN_AUTOMATION format --check
   rules:
     -
-      changes:
-        - '**/*.py'
-      if: '$CI_COMMIT_BRANCH != "main" && $CI_COMMIT_TAG == null'
+      changes:  # Root package
+        - 'src/**/*.py'
+        - 'tasks/**/*.py'
+        - 'tests/**/*.py'
+        - 'pyproject.toml'
+        - 'uv.lock'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    -
+      changes:  # Automation package
+        - 'packages/$PKG_AUTO/src/**/*.py'
+        - 'packages/$PKG_AUTO/main.py'
+        - 'packages/$PKG_AUTO/pyproject.toml'
+        - 'pyproject.toml'  # ruff config is extended from root package
+        - 'uv.lock'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
-vulnerabilities:
+ty:
   stage: 📋 lint
   needs: []
   before_script:
     - *before_script_python
   script:
-    - $TASK_BIN audit
-  allow_failure: true
+    - $TASK_BIN_ROOT types
+    - $TASK_BIN_AUTOMATION types
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
     -
-      changes:
+      changes:  # Root package
+        - 'src/**/*.py'
+        - 'pyproject.toml'
         - 'uv.lock'
-      if: '$CI_COMMIT_BRANCH != "main" && $CI_COMMIT_TAG == null'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    -
+      changes:  # Automation package
+        - 'packages/$PKG_AUTO/src/**/*.py'
+        - 'packages/$PKG_AUTO/main.py'
+        - 'packages/$PKG_AUTO/pyproject.toml'
+        - 'pyproject.toml'  # ruff config is extended from root package
+        - 'uv.lock'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 markdown:
   stage: 📋 lint
@@ -118,86 +135,133 @@ markdown:
   before_script:
     - *before_script_python
   script:
-    - $TASK_BIN markdown
+    - $TASK_BIN_ROOT markdown
   rules:
     -
       changes:
         - 'README.md'
+        - 'CHANGELOG.md'
         - 'docs/**/*.md'
-      if: '$CI_COMMIT_BRANCH != "main" && $CI_COMMIT_TAG == null'
+        - 'packages/*/README.md'
+        - 'pyproject.toml'
+        - 'uv.lock'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
-build:
-  stage: 🏗 build
+vulnerabilities:
+  stage: 📋 lint
   needs: []
   before_script:
     - *before_script_python
   script:
-    - $TASK_BIN build
+    - |
+      status=0
+      $TASK_BIN_ROOT audit || status=1
+      $TASK_BIN_AUTOMATION audit || status=1
+      exit "$status"
+  allow_failure: true
+  rules:
+    -
+      if: '$CI_PIPELINE_SOURCE == "schedule"'
+    -
+      changes:
+        - 'pyproject.toml'
+        - 'packages/$PKG_AUTO/pyproject.toml'
+        - 'uv.lock'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+secrets:
+  stage: 📋 lint
+  needs: []
+  image:
+    name: zricethezav/gitleaks:v8.30.1
+    entrypoint: ['']
+  cache: []
+  script:
+    # Checks MR history only
+    - gitleaks git --redact --verbose --no-banner --log-opts="$CI_MERGE_REQUEST_DIFF_BASE_SHA..${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}" .
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+build_root:
+  stage: 🏗 build
+  needs: []
+  variables:
+    DIST_DIR: "dist/$PKG_ROOT"
+  script:
+    - uv build --package "$PKG_ROOT" --out-dir "$DIST_DIR"
   artifacts:
     paths:
-      - dist/
+      - "$DIST_DIR/"
     expire_in: 1 month
   rules:
     -
       changes:
-        - '**/*.py'
+        - 'src/**/*.py'
+        - 'src/**/*.j2'
+        - 'src/**/*.xsd'
+        - 'README.md'  # bundled
+        - 'LICENSE.md'  # bundled
         - 'pyproject.toml'
         - 'uv.lock'
-      if: '$CI_COMMIT_BRANCH != "main" || $CI_COMMIT_TAG != null'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    -
+      if: '$CI_COMMIT_TAG =~ /^v/'
+
+build_automation:
+  stage: 🏗 build
+  needs: []
+  variables:
+    DIST_DIR: "dist/$PKG_AUTO"
+  script:
+    - uv build --package "$PKG_AUTO" --out-dir "$DIST_DIR"
+  artifacts:
+    paths:
+      - "$DIST_DIR/"
+    expire_in: 1 month
+  rules:
+    -
+      changes:
+        - 'packages/$PKG_AUTO/src/**/*.py'
+        - 'packages/$PKG_AUTO/pyproject.toml'
+        - 'pyproject.toml'
+        - 'uv.lock'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    -
+      if: '$CI_COMMIT_TAG =~ /^v/'
 
 publish:
   stage: 📦 publish
   needs:
-    - job: build
+    - job: build_root
+      artifacts: true
+    - job: build_automation
       artifacts: true
   before_script:
-    - *before_script_python
+    - ACTUAL_VERSION="$(uv version --package "$PKG_ROOT" --short)"
+    - |
+      if [ "${CI_COMMIT_TAG#v}" != "$ACTUAL_VERSION" ]; then
+        echo "Tag $CI_COMMIT_TAG does not match package version $ACTUAL_VERSION" >&2
+        exit 1
+      fi
   script:
-    - uv publish --index=self --username=gitlab-ci-token --password=$CI_JOB_TOKEN
-  retry:
-    max: 2
+    - uv publish --index=self --username=gitlab-ci-token --password="$CI_JOB_TOKEN" dist/"$PKG_ROOT"/* dist/"$PKG_AUTO"/*
   rules:
-    - if: '$CI_COMMIT_TAG != null'
+    - if: '$CI_COMMIT_TAG =~ /^v/'
 
-
-gitlab_release:
+release:
   stage: 📣 release
   needs:
     - job: publish
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+      artifacts: false
+  image: registry.gitlab.com/gitlab-org/release-cli:v0.23.0
   before_script:
     - apk add --no-cache curl jq
-
-    - export TAG_NO_PREFIX=$(echo $CI_COMMIT_TAG | cut -c 2-)
-    # for a string v0.8.13, replace last digit to always be 0
-    - export TAG_NO_PATCH=$(echo $CI_COMMIT_TAG | sed 's/[0-9]$/0/')
-
-    - 'curl -s -H "Authorization: Bearer $PROJECT_ACCESS_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages" > data.json'
-    - export PACKAGE_ID=$(cat data.json | jq -r ".[] | select(.version==\"$TAG_NO_PREFIX\") | .id") && rm data.json
-
-    - 'curl -s -H "Authorization: Bearer $PROJECT_ACCESS_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/milestones?title=$CI_COMMIT_TAG" > milestone_exact.json'
-    - 'curl -s -H "Authorization: Bearer $PROJECT_ACCESS_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/milestones?title=$TAG_NO_PATCH" > milestone-minor.json'
-    - export MILESTONE_TITLE_EXACT=$(cat milestone_exact.json | jq -r ".[0] | .title") && rm milestone_exact.json
-    - export MILESTONE_TITLE_MINOR=$(cat milestone-minor.json | jq -r ".[0] | .title") && rm milestone-minor.json
-    - >
-      if [ "$MILESTONE_TITLE_EXACT" != "null" ]; then
-          export MILESTONE_TITLE=$MILESTONE_TITLE_EXACT
-      elif [ "$MILESTONE_TITLE_MINOR" != "null" ]; then
-          export MILESTONE_TITLE=$MILESTONE_TITLE_MINOR
-      else
-          export MILESTONE_TITLE=""
-      fi
-
-    - curl -s -L -O https://github.com/taiki-e/parse-changelog/releases/download/v0.6.8/parse-changelog-x86_64-unknown-linux-musl.tar.gz
-    - tar -xzf parse-changelog-x86_64-unknown-linux-musl.tar.gz -C /usr/local/bin/
-    - parse-changelog CHANGELOG.md "$TAG_NO_PREFIX" > changelog.txt
-
-    # the release section cannot access variables defined in a script but can read from a file :|
-    - echo "$TAG_NO_PREFIX" > tag_no_prefix.txt
-    - echo "$PACKAGE_ID" > package_id.txt
-    - echo "$MILESTONE_TITLE" > milestone_title.txt
   script:
-    - echo 'releasing'
+    - sh .gitlab/job_scripts/release.sh
   release:
     name: $(cat tag_no_prefix.txt)
     tag_name: $CI_COMMIT_TAG
@@ -209,8 +273,11 @@ gitlab_release:
         - name: README
           url: '$CI_PROJECT_URL/-/blob/$CI_COMMIT_TAG/README.md'
           link_type: runbook
-        - name: Python Package
-          url: '$CI_PROJECT_URL/-/packages/$(cat package_id.txt)'
+        - name: AirNet Package
+          url: '$CI_PROJECT_URL/-/packages/$(cat pkg_root_id.txt)'
+          link_type: package
+        - name: AirNet Automation Package
+          url: '$CI_PROJECT_URL/-/packages/$(cat pkg_auto_id.txt)'
           link_type: package
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: '$CI_COMMIT_TAG =~ /^v/'
