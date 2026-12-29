@@ -1,15 +1,14 @@
 import logging
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
 
 from environs import Env
-from geojson import FeatureCollection, Point
+from geojson import FeatureCollection
 from lantern.lib.magic_distribution.arcgis.client import ArcGisClient
 from lantern.lib.magic_distribution.arcgis.gis.dataclasses import Item as ArcGisItem
 
-from airnet.models.base.route import Route
-from airnet.models.base.waypoint import Waypoint
 from airnet.networks.bas_air_unit_main import BasAirUnitMainNetwork
+from airnet.utils import parse_routes, parse_waypoints
 
 GEOM_PRECISION = 3
 
@@ -48,65 +47,6 @@ def get_features(arc_client: ArcGisClient, item_id: str) -> tuple[ArcGisItem, Fe
     return item, arc_client.fetch_fs_layer_features_geojson(endpoint, precision=GEOM_PRECISION)
 
 
-def parse_waypoints(logger: logging.Logger, fc: FeatureCollection) -> list[Waypoint]:
-    """
-    Parse feature collection representing waypoints into base Waypoint model instances.
-
-    Normalises geometry values for consistent matching against route vertexes.
-    """
-    logger.info("Parsing waypoints ...")
-    waypoints = []
-
-    for feat in fc.features:
-        logger.info("Processing waypoint feature: %s", feat.id)
-
-        if feat.properties.get("id") == "SPOLE":
-            # workaround Arc not returning a geometry near the pole
-            feat.geometry = Point(
-                coordinates=(-150.79566666666668, -89.96566666666666), validate=True, precision=GEOM_PRECISION
-            )
-        if feat.geometry is None or feat.geometry.coordinates is None:
-            logger.error("Feature %s has no coordinates, skipping", feat.id)
-            continue
-        if feat.properties.get("id") is not None:
-            feat.properties["identifier"] = feat.properties["id"]
-        if feat.properties.get("last_accessed_at") is not None:
-            feat.properties["last_accessed_at"] = (
-                datetime.fromtimestamp(timestamp=int(feat.properties["last_accessed_at"]) / 1000, tz=UTC)
-                .date()
-                .isoformat()
-            )
-
-        try:
-            waypoints.append(Waypoint.loads_feature(feat))
-        except ValueError as e:
-            logger.warning("Cannot load feature '%s' [%s]", feat.properties.get("identifier"), feat.id, exc_info=e)
-
-    return waypoints
-
-
-def _parse_routes(logger: logging.Logger, fc: FeatureCollection, waypoints: list[Waypoint]) -> list[Route]:
-    """Parse feature collection representing routes into base Route model instances."""
-    logger.info("Parsing routes ...")
-    routes = []
-
-    for feat in fc.features:
-        logger.info("Processing route feature: %s", feat.id)
-
-        if feat.properties.get("id") is not None:
-            feat.properties["identifier"] = feat.properties["id"]
-
-        try:
-            routes.append(Route.loads_feature(feat, reference_waypoints=waypoints))
-        except ValueError as e:
-            logger.warning("Cannot load route '%s' [%s]", feat.properties.get("identifier"), feat.id, exc_info=e)
-        except KeyError as e:
-            logger.warning(
-                "Cannot load route '%s', one or more unknown waypoints", feat.properties.get("identifier"), exc_info=e
-            )
-    return routes
-
-
 def _get_layer_last_update(arc_client: ArcGisClient, item: ArcGisItem) -> date:
     """Get last data update date for an ArcGIS item."""
     endpoint = arc_client.get_service_endpoint_for_item(item)
@@ -121,11 +61,11 @@ def _load_network(
     """Load network from source layers."""
     logger.info("Fetching waypoint features ...")
     waypoint_item, waypoint_features = get_features(arc_client=arc_client, item_id=waypoints_id)
-    waypoints = parse_waypoints(logger=logger, fc=waypoint_features)
+    waypoints = parse_waypoints(logger=logger, fc=waypoint_features, geom_precision=GEOM_PRECISION)
 
     logger.info("Fetching route features ...")
     _route_item, route_features = get_features(arc_client=arc_client, item_id=routes_id)
-    routes = _parse_routes(logger=logger, fc=route_features, waypoints=waypoints)
+    routes = parse_routes(logger=logger, fc=route_features, waypoints=waypoints)
 
     last_update = _get_layer_last_update(arc_client=arc_client, item=waypoint_item)
     network = BasAirUnitMainNetwork(
