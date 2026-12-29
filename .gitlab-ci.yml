@@ -96,7 +96,7 @@ ruff:
     -
       changes:  # Automation package
         - 'packages/$PKG_AUTO/src/**/*.py'
-        - 'packages/$PKG_AUTO/main.py'
+        - 'packages/$PKG_AUTO/entrypoint.py'
         - 'packages/$PKG_AUTO/pyproject.toml'
         - 'pyproject.toml'  # ruff config is extended from root package
         - 'uv.lock'
@@ -122,7 +122,7 @@ ty:
     -
       changes:  # Automation package
         - 'packages/$PKG_AUTO/src/**/*.py'
-        - 'packages/$PKG_AUTO/main.py'
+        - 'packages/$PKG_AUTO/entrypoint.py'
         - 'packages/$PKG_AUTO/pyproject.toml'
         - 'pyproject.toml'  # ruff config is extended from root package
         - 'uv.lock'

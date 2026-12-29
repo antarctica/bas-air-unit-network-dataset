@@ -57,7 +57,6 @@ members = ["packages/*"]
 
 [tool.taskipy.variables]
 docs_targets = "docs/ README.md CHANGELOG.md"
-types_targets = "src/"
 targets = "src/ tasks/ tests/"
 
 [tool.taskipy.tasks]
@@ -71,13 +70,13 @@ release = { cmd = "python -m tasks.release", help = "Prepapre app release" }
 build = { cmd = "uv build", help = "Build app package" }
 format = { cmd = "ruff format {targets}", help = "Format app", use_vars = true }
 lint = { cmd = "ruff check {targets}", help = "Lint app", use_vars = true }
-types = { cmd = "ty check {types_targets}", help = "Type check app", use_vars = true }
+types = { cmd = "ty check {targets}", help = "Type check app", use_vars = true }
 audit = { cmd = "uv audit --locked", help = "Check for insecure app dependencies" }
 outdated = { cmd = "uv tree --all-groups --outdated --depth=1", help = "List outdated direct app dependencies" }
 version = { cmd = "uv version", help = "Show app version" }
 # app dev (package specific)
-verify = { cmd = "echo '!! run `uv run python tasks/verify_real_network.py` (taskipy cannot load PDF libs)'", help = "Generate outputs for real network" }
-check-route = { cmd = "python tasks/check_route.py", help = "Troubleshoot loading a specific route"}
+verify = { cmd = "echo '!! run `uv run python -m tasks.output_real_network` (taskipy cannot load PDF libs)'", help = "Generate outputs for real network" }
+check-route = { cmd = "python -m tasks.check_route", help = "Troubleshoot loading a specific route"}
 test-outputs = { cmd = "echo '!! run `uv run python tests/create_outputs.py` (taskipy cannot load PDF libs)'", help = "Generate outputs for test network" }
 test-compare = { cmd = "echo '!! run `uv run python tests/compare_outputs.py` (taskipy cannot load PDF libs)", help = "Compare temporary outputs against known test references." }
 test-inputs = { cmd = "python tests/create_inputs.py", help = "Generate test network GeoJSON from canonical JSON source."}

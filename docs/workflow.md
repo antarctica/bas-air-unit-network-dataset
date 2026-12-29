@@ -142,7 +142,11 @@ The workflow is triggered by calling the `packages.airnet_automation.workflow::r
 ### Workflow entrypoint
 
 > [!IMPORTANT]
-> A reference/temporary entrypoint is defined in the `packages.airnet_automation.main::main` function.
+> A reference/temporary entrypoint is defined in the `packages.airnet_automation.entrypoint::main` function.
+
+```text
+% DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib" uv --directory packages/airnet-automation run python -m entrypoint
+```
 
 ## Setup
 
@@ -160,10 +164,6 @@ This workflow requires:
   - included in any relevant collections or other aggregations
 - optionally, a [Sentry](#sentry) project (for remote error monitoring and/or logging)
 - optionally, an endpoint serving as an outbound [Webhook](#webhook) (such as a Microsoft Power Automate flow)
-
-> [!IMPORTANT]
-> mention in readme usage that sentry logs provide visibility.
-> Update refs to Lantern docs with 0.17.x tags not floating main
 
 ## Config
 

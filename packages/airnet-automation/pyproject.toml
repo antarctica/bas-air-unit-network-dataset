@@ -38,7 +38,7 @@ airnet = { workspace = true }
 lantern = { index = "lantern" }
 
 [tool.taskipy.variables]
-targets = "src/ main.py"
+targets = "src/ entrypoint.py"
 
 [tool.taskipy.tasks]
 # generic dev (package specific)
@@ -60,7 +60,7 @@ extend = "../../pyproject.toml"
 "config.py" = ["D401", "N802"]
 
 [tool.ty.src]
-include = ["src", "main.py"]
+include = ["src"]
 
 [tool.ty.environment]
 python = "../../.venv"

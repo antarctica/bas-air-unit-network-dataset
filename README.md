@@ -252,8 +252,8 @@ changes.
 
 ### Automation example
 
-See `packages.airnet_automation.main::main` for an [Example](/docs/workflow.md#workflow-entrypoint) of how the workflow
-can be called.
+See `packages.airnet_automation.entrypoint::main` for an [Example](/docs/workflow.md#workflow-entrypoint) of how the
+workflow can be called.
 
 ## Implementation
 
