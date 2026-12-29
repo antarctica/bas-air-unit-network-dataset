@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import shutil
 import time
-import warnings
 from dataclasses import asdict
 from datetime import UTC, date, datetime
 from functools import cached_property
@@ -10,12 +9,11 @@ from typing import TYPE_CHECKING, ClassVar
 
 import geojson
 import sentry_sdk.logger
-from airnet.models.base.route import Route
-from airnet.models.base.waypoint import Waypoint
 from airnet.networks.bas_air_unit_main import (
     BasAirUnitMainNetwork,
 )
-from geojson import FeatureCollection, Point
+from airnet.utils import parse_routes, parse_waypoints
+from geojson import FeatureCollection
 from lantern.contrib.non_interactive_publishing_workflow import (
     Args as NonInteractiveWorkflowArgs,
 )
@@ -303,91 +301,6 @@ class Outputs:
         endpoint = self._get_item_service(item)
         return item, self._arcgis.fetch_fs_layer_features_geojson(endpoint, precision=GEOM_PRECISION)
 
-    def _parse_waypoints(self, fc: FeatureCollection) -> list[Waypoint]:
-        """
-        Parse feature collection representing waypoints into base Waypoint model instances.
-
-        Normalises geometry values for consistent matching against route vertexes.
-        """
-        self._logger.info("Parsing waypoints ...")
-        waypoints = []
-
-        for feat in fc.features:
-            self._logger.info("Processing waypoint feature: %s", feat.id)
-
-            if feat.properties.get("id") == "SPOLE":
-                # workaround Arc not returning a geometry near the pole
-                feat.geometry = Point(
-                    coordinates=(-150.79566666666668, -89.96566666666666),
-                    validate=True,
-                    precision=GEOM_PRECISION,
-                )
-            if feat.geometry is None or feat.geometry.coordinates is None:
-                self._logger.error("Feature %s has no coordinates, skipping", feat.id)
-                continue
-            if feat.properties.get("id") is not None:
-                feat.properties["identifier"] = feat.properties["id"]
-            if feat.properties.get("last_accessed_at") is not None:
-                feat.properties["last_accessed_at"] = (
-                    datetime.fromtimestamp(
-                        timestamp=int(feat.properties["last_accessed_at"]) / 1000,
-                        tz=UTC,
-                    )
-                    .date()
-                    .isoformat()
-                )
-
-            try:
-                waypoints.append(Waypoint.loads_feature(feat))
-            except ValueError as e:
-                self._logger.warning(
-                    "Cannot load feature '%s' [%s]",
-                    feat.properties.get("identifier"),
-                    feat.id,
-                    exc_info=e,
-                )
-        return waypoints
-
-    def _parse_routes(self, fc: FeatureCollection, waypoints: list[Waypoint]) -> list[Route]:
-        """Parse feature collection representing routes into base Route model instances."""
-        self._logger.info("Parsing routes ...")
-        routes = []
-
-        for feat in fc.features:
-            self._logger.info("Processing route feature: %s", feat.id)
-
-            if feat.properties.get("id") is not None:
-                feat.properties["identifier"] = feat.properties["id"]
-
-            with warnings.catch_warnings(record=True) as caught:
-                warnings.simplefilter("always", UserWarning)
-                try:
-                    routes.append(Route.loads_feature(feat, reference_waypoints=waypoints))
-                except ValueError as e:
-                    self._logger.warning(
-                        "Cannot load route '%s' [%s]",
-                        feat.properties.get("identifier"),
-                        feat.id,
-                        exc_info=e,
-                    )
-                except KeyError as e:
-                    self._logger.warning(
-                        "Cannot load route '%s', one or more unknown waypoints",
-                        feat.properties.get("identifier"),
-                        exc_info=e,
-                    )
-            for warning in caught:
-                if issubclass(warning.category, UserWarning):
-                    self._logger.info("Route [%s]: %s", feat.id, warning.message)
-                else:
-                    warnings.showwarning(
-                        warning.message,
-                        warning.category,
-                        warning.filename,
-                        warning.lineno,
-                    )
-        return routes
-
     def _get_layer_last_update(self, item: ArcGisItem) -> date:
         """Get last data update date for an ArcGIS item."""
         endpoint = self._get_item_service(item)
@@ -398,12 +311,12 @@ class Outputs:
         self._logger.info("Fetching waypoint features ...")
         waypoint_item, waypoint_features = self._get_features(self._waypoints_layer_id)
         self._network_waypoint_features: FeatureCollection = waypoint_features
-        waypoints = self._parse_waypoints(fc=waypoint_features)
+        waypoints = parse_waypoints(logger=self._logger, fc=waypoint_features, geom_precision=GEOM_PRECISION)
 
         self._logger.info("Fetching route features ...")
         _route_item, route_features = self._get_features(self._routes_layer_id)
         self._network_route_features: FeatureCollection = route_features
-        routes = self._parse_routes(fc=route_features, waypoints=waypoints)
+        routes = parse_routes(logger=self._logger, fc=route_features, waypoints=waypoints)
 
         self._logger.info("Fetching when waypoint features where last updated ...")
         last_update = self._get_layer_last_update(waypoint_item)

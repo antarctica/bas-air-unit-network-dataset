@@ -7,10 +7,11 @@ from math import asin, cos, radians, sin, sqrt
 
 from geojson import Feature, FeatureCollection
 from lantern.lib.magic_distribution.arcgis.client import ArcGisClient
-from tasks.output_real_network import GEOM_PRECISION, get_features, init_logging, load_config, parse_waypoints  # local
+from tasks.output_real_network import GEOM_PRECISION, get_features, init_logging, load_config  # local
 
 from airnet.models.base.route import Route
 from airnet.models.base.waypoint import Waypoint
+from airnet.utils import parse_waypoints
 
 
 def _nearest_waypoints(vertex: tuple[float, float], waypoints: list[Waypoint]) -> list[tuple[float, Waypoint]]:
@@ -228,7 +229,7 @@ def _load_waypoints(logger: logging.Logger, arc_client: ArcGisClient, waypoints_
     """Load waypoints from source layer."""
     logger.info("Fetching waypoint features (default precision) ...")
     _waypoint_item, waypoint_features = get_features(arc_client=arc_client, item_id=waypoints_id)
-    return parse_waypoints(logger=logger, fc=waypoint_features)
+    return parse_waypoints(logger=logger, fc=waypoint_features, geom_precision=GEOM_PRECISION)
 
 
 def _load_route(

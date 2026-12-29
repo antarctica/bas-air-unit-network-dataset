@@ -1,6 +1,16 @@
 from __future__ import annotations
 
+import warnings
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
+from geojson import FeatureCollection, Point
+
+from airnet.models.base.route import Route
+from airnet.models.base.waypoint import Waypoint
+
+if TYPE_CHECKING:
+    import logging
 
 
 def _convert_coordinate_dd_2_ddm(
@@ -79,3 +89,93 @@ def file_name_with_date(name: str) -> str:
     For example if today's date is May 24th 2014, an input of: 'foo-{{date}}' is returned as 'foo-2014_05_24'.
     """
     return name.replace("{{date}}", f"{datetime.now(tz=UTC).date().strftime('%Y_%m_%d')}")
+
+
+def parse_waypoints(logger: logging.Logger, fc: FeatureCollection, geom_precision: int) -> list[Waypoint]:
+    """
+    Parse a feature collection representing waypoints into base Waypoint model instances.
+
+    Assumes features originate from the authoritative ArcGIS feature layer.
+
+    Features must contain an 'id' property for use as an identifier.
+
+    Applies fixes for certain waypoints and basic checks for known issues.
+
+    `geom_precision` is needed to produce consistent values where feature coordinates need adding/changing.
+
+    Features that cannot be loaded as Waypoints are skipped.
+    """
+    logger.info("Parsing waypoints ...")
+    waypoints = []
+
+    for feat in fc.features:
+        feat_id = feat.get("id", "-")
+        logger.info("Processing waypoint feature: %s", feat_id)
+
+        feat.properties["identifier"] = feat.properties["id"]
+        feat_id = feat.properties["identifier"]
+
+        if feat.properties.get("id") == "SPOLE":
+            # workaround Arc not returning a geometry near the pole
+            feat.geometry = Point(
+                coordinates=(-150.79566666666668, -89.96566666666666), validate=True, precision=geom_precision
+            )
+        if feat.geometry is None or feat.geometry.coordinates is None:
+            logger.error("Feature '%s' has no coordinates, skipping", feat_id)
+            continue
+
+        if feat.properties.get("last_accessed_at") is not None:
+            feat.properties["last_accessed_at"] = (
+                datetime.fromtimestamp(timestamp=int(feat.properties["last_accessed_at"]) / 1000, tz=UTC)
+                .date()
+                .isoformat()
+            )
+
+        try:
+            waypoints.append(Waypoint.loads_feature(feat))
+        except ValueError as e:
+            logger.warning("Cannot load feature '%s'", feat_id, exc_info=e)
+
+    return waypoints
+
+
+def parse_routes(logger: logging.Logger, fc: FeatureCollection, waypoints: list[Waypoint]) -> list[Route]:
+    """
+    Parse a feature collection representing routes into base Route model instances.
+
+    Assumes features originate from the authoritative ArcGIS feature layer.
+
+    Features must contain an 'id' property for use as an identifier.
+
+    Features that cannot be loaded as Routes are skipped.
+    """
+    logger.info("Parsing routes ...")
+    routes = []
+
+    for feat in fc.features:
+        feat_id = feat.get("id", "-")
+        logger.info("Processing route feature: %s", feat_id)
+
+        feat.properties["identifier"] = feat.properties["id"]
+        feat_id = feat.properties["identifier"]
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", UserWarning)
+            try:
+                routes.append(Route.loads_feature(feat, reference_waypoints=waypoints))
+            except ValueError as e:
+                logger.warning("Cannot load route '%s', skipping", feat_id, exc_info=e)
+            except KeyError as e:
+                logger.warning("Cannot load route '%s', one or more unknown waypoints, skipping", feat_id, exc_info=e)
+        for warning in caught:
+            if issubclass(warning.category, UserWarning):
+                logger.info("Route '%s': %s", feat_id, warning.message)
+            else:
+                warnings.showwarning(
+                    warning.message,
+                    warning.category,
+                    warning.filename,
+                    warning.lineno,
+                )
+
+    return routes
