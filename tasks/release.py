@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -31,10 +32,23 @@ def _bump_change_log_version(version: str, breaking: bool = False) -> None:
         f.writelines(lines)
 
 
+def _get_uv_version() -> str:
+    try:
+        out = subprocess.run(["uv", "version", "--short"], check=True, capture_output=True, text=True)
+        return out.stdout.strip()
+    except subprocess.CalledProcessError as e:
+        print(f"Error getting 'uv version': {e.stderr}")
+        raise
+
+
 def _bump_uv(bump: Literal["major", "minor", "patch"], *, prerelease: bool = False) -> str:
-    set_args = ["uv", "version", "--bump", bump]
-    if prerelease:
-        set_args.extend(["--bump", "dev"])
+    current_version = _get_uv_version().partition("+")[0]
+    if re.search(r"\.dev\d+$", current_version):
+        set_args = ["uv", "version", "--bump", "dev" if prerelease else "stable"]
+    elif prerelease:
+        set_args = ["uv", "version", "--bump", bump, "--bump", "dev"]
+    else:
+        set_args = ["uv", "version", "--bump", bump]
 
     try:
         subprocess.run(set_args, check=True, capture_output=True, text=True)  # noqa: S603
@@ -50,12 +64,7 @@ def _bump_uv(bump: Literal["major", "minor", "patch"], *, prerelease: bool = Fal
             print(f"Error setting 'uv version' for {pkg.name}: {e.stderr}")
             raise
 
-    try:
-        out = subprocess.run(["uv", "version", "--short"], check=True, capture_output=True, text=True)
-        return out.stdout.strip()
-    except subprocess.CalledProcessError as e:
-        print(f"Error getting 'uv version': {e.stderr}")
-        raise
+    return _get_uv_version()
 
 
 def main() -> None:
@@ -69,6 +78,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--prerelease",
+        "--pre",
         help="Create a development prerelease without adding a CHANGELOG.md entry.",
         action="store_true",
     )

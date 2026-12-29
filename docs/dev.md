@@ -67,13 +67,13 @@ All changes except minor tweaks (typos, comments, etc.) MUST:
 - be included in the [Change Log](/CHANGELOG.md)
 - comply with the [Linting](#linting) and [Testing](#testing) requirements as enforced in [CI](#continuous-integration)
 
-To create a prerelease package, run `uv run task release major|minor|patch --prerelease` from the root package.
+To create a prerelease package, run `uv run task release major|minor|patch --pre(release)` from the root package.
 
 For example, to create a prerelease of the next minor version after _0.7.4_ use `release minor --prerelease` to set
-_0.8.0dev1_. Run again for _0.8.0dev2_ etc.
+_0.8.0.dev1_. Run `release minor --pre` again for _0.8.0.dev2_, etc. Run `release minor` for _0.8.0_.
 
 > [!NOTE]
-> Prereleases should be tagged with their exact version prefixed with `v` (for example, `v0.8.0dev3`), which will
+> Prereleases should be tagged with their exact version prefixed with `v` (for example, `v0.8.0.dev3`), which will
 > trigger package publishing but not a GitLab release (as no change log will exist).
 
 ## Python version
