@@ -19,7 +19,7 @@ class Config:
     def __init__(self, read_dotenv: bool = True) -> None:
         """Create Config instance and load options from possible .env file."""
         self._app_prefix = "AIRNET_"
-        self._app_package = "airnet-features"
+        self._app_package = "airnet-automation"
         self._safe_value = "[**REDACTED**]"
 
         self._env = Env()
