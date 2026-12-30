@@ -242,6 +242,20 @@ If a route fails to load due to waypoints not matching vertexes,
 % uv run task check-route --index 13`
 ```
 
+### ArcGIS Pro usage
+
+This library can be used within ArcGIS Pro via a Python notebook in `resources/arcgis-local.ipynb`.
+
+<!-- pyml disable md028 -->
+> [!NOTE]
+> This is intended for use by MAGIC team members to generate outputs locally as a fallback where wider automation is
+> unavailable.
+
+> [!TIP]
+> Authorised users can access a pre-configured ArcGIS Project from
+> [ArcGIS Online 🔒](https://bas.maps.arcgis.com/home/item.html?id=90a6a3a66ec9437cbe16b0f382a0eaa0#overview).
+<!-- pyml enable md028 -->
+
 ### Automation usage
 
 The [E2E Workflow](/docs/workflow.md) is intended to be run as a geoprocessing service, triggered when source data

@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   [#262](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/262)
 * Upstreaming ArcGIS waypoint and route parsing methods
   [#267](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/267)
+* ArcGIS Pro notebook
+  [#268](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/268)
 
 ### Changed
 
