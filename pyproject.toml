@@ -85,6 +85,7 @@ test-inputs = { cmd = "python tests/create_inputs.py", help = "Generate test net
 src = ["src"]
 line-length = 120
 target-version = "py312"
+extend-exclude = ["resources/arcgis-local.ipynb"]
 
 [tool.ruff.lint]
 #    A | builtins (variables named after builtin names)
@@ -157,6 +158,10 @@ ban-relative-imports = "all"
 [tool.ruff.lint.flake8-unused-arguments]
 # Ignore unused variadic argument, like *args and **kwargs.
 ignore-variadic-names = true
+
+[tool.ty.src]
+include = ["src"]
+exclude = ["resources/arcgis-local.ipynb"]
 
 [tool.pymarkdown]
 plugins.md013.line_length = 120
