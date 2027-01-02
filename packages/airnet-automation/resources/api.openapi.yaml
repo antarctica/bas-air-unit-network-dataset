@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: AirNet Workflow API
+  description: API for running and monitoring the AirNet workflow.
+  version: 1.0.0
+  contact:
+    email: magicdev@bas.ac.uk
+
+servers:
+  - url: http://localhost:9000
+    description: Local development
+
+paths:
+  /v1/:
+    get:
+      operationId: getIndex
+      summary: Get API information
+      responses:
+        '200':
+          description: API description, tags and links.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Index'
+        '500':
+          $ref: '#/components/responses/RequestFailed'
+
+  /v1/-/health:
+    get:
+      operationId: getHealth
+      summary: Get API health
+      description: Reports API uptime and additional checks, intended for service operators.
+      responses:
+        '200':
+          description: The health check reports `pass` or `warn`.
+          content:
+            application/health+json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          description: The health check reports `fail`, or the request failed unexpectedly.
+          content:
+            application/health+json:
+              schema:
+                $ref: '#/components/schemas/Health'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: 'tag:magicdev@bas.ac.uk,2026-12-31:request-failed'
+                status: 500
+                title: Request-Failed
+
+  /v1/workflow/check:
+    head:
+      operationId: checkWorkflowLock
+      summary: Check whether the workflow is locked
+      description: Use to pre-check whether the workflow is locked before attempting to run it.
+      responses:
+        '200':
+          description: Workflow is idle.
+        '423':
+          description: Workflow is locked by another invocation.
+        '500':
+          description: The check failed unexpectedly.
+
+  /v1/workflow/run:
+    post:
+      operationId: runWorkflow
+      summary: Run the workflow
+      description: Triggers the AirNet workflow to generate updated outputs for routes and waypoints.
+      security:
+        - basicAuth: []
+      responses:
+        '200':
+          description: Workflow completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowSuccess'
+              example:
+                type: 'tag:magicdev@bas.ac.uk,2026-12-31:workflow-successful'
+                title: Workflow Successful
+                status: 200
+                duration: 82.41
+        '401':
+          description: Missing or invalid authentication.
+          headers:
+            WWW-Authenticate:
+              required: true
+              schema:
+                type: string
+              example: 'Basic realm="AirNet"'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: 'tag:magicdev@bas.ac.uk,2026-12-31:unauthorised'
+                status: 401
+                title: Unauthorised
+                detail: Invalid credentials. Check values are valid and correctly encoded.
+        '423':
+          description: Workflow is locked by another invocation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: 'tag:magicdev@bas.ac.uk,2026-12-31:workflow-locked'
+                status: 423
+                title: Workflow Locked
+                detail: Workflow is already running and is locked. Try again later or contact support if this persists.
+        '500':
+          description: Workflow request failed unexpectedly.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: 'tag:magicdev@bas.ac.uk,2026-12-31:workflow-failed'
+                status: 500
+                title: Workflow-Failed
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: Use `api` as the username and the configured password as a token.
+
+  responses:
+    RequestFailed:
+      description: The request failed unexpectedly.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: 'tag:magicdev@bas.ac.uk,2026-12-31:request-failed'
+            status: 500
+            title: Request-Failed
+
+  schemas:
+    Index:
+      type: object
+      required: [description, tags, links]
+      properties:
+        description:
+          type: string
+        tags:
+          type: object
+        links:
+          $ref: '#/components/schemas/Links'
+
+    Links:
+      type: object
+
+    Health:
+      type: object
+      required: [status, version, releaseId, notes, description, checks, links]
+      properties:
+        status:
+          type: string
+          enum: [pass, warn, fail]
+        version:
+          type: string
+          example: '1'
+        releaseId:
+          type: string
+          description: Installed AirNet automation package version.
+        notes:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        checks:
+          type: object
+        links:
+          $ref: '#/components/schemas/Links'
+
+    WorkflowSuccess:
+      type: object
+      required: [type, title, status, duration]
+      properties:
+        type:
+          const: 'tag:magicdev@bas.ac.uk,2026-12-31:workflow-successful'
+        title:
+          const: Workflow Successful
+        status:
+          const: 200
+        duration:
+          type: number
+          minimum: 0
+          description: Elapsed time of workflow in seconds.
+
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

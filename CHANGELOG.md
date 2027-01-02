@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   [#267](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/267)
 * ArcGIS Pro notebook
   [#268](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/268)
+* Flask API wrapping workflow in automation package
+  [#266](https://gitlab.data.bas.ac.uk/MAGIC/air-unit-network-dataset/-/issues/266)
 
 ### Changed
 

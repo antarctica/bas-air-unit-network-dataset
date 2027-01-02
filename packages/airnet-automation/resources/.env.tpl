@@ -1,6 +1,12 @@
-AIRNET_LOG_LEVEL="INFO"
-AIRNET_ENABLE_FEATURE_SENTRY="true"
-AIRNET_SENTRY_ENVIRONMENT="development"  # normally production
+AIRNET_LOG_LEVEL="INFO"  # normally INFO
+AIRNET_ENABLE_FEATURE_SENTRY="true"  # normally true
+# AIRNET_SENTRY_ENVIRONMENT="production"  # ignored in favour of AIRNET_API_ENVIRONMENT
+
+AIRNET_SENTRY_FORWARD_LOG_LEVEL="WARNING"  # normally WARNING
+
+AIRNET_API_LOCK_PATH="/.../run.lock"  # overridden in API test fixture
+AIRNET_API_PASSWORD="x"  # overridden in pytest-env
+AIRNET_API_ENVIRONMENT="production"  # normally production, overrides AIRNET_SENTRY_ENVIRONMENT, overridden in pytest-env
 
 AIRNET_DATA_SRC_LAYER_ID_WAYPOINTS="x"
 AIRNET_DATA_SRC_LAYER_ID_ROUTES="x"
@@ -31,3 +37,4 @@ AIRNET_CAT_ADMIN_METADATA_ENCRYPTION_KEY_PRIVATE=""
 AIRNET_CAT_ADMIN_METADATA_SIGNING_KEY_PUBLIC=""
 
 # Lantern config used implicitly, see https://github.com/antarctica/lantern/blob/main/resources/dev/.env.tpl
+# LANTERN_SENTRY_ENVIRONMENT should match AIRNET_SENTRY_ENVIRONMENT
