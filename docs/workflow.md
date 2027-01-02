@@ -120,8 +120,8 @@ The workflow requires a Python standard logger to pass to coordinated clients.
 ## Sentry
 
 [Sentry](https://sentry.io/) can be optionally used for error monitoring and remote progress logging by configuring a
-Python Sentry SDK instance. Sentry specific logging is defined for stages during the workflow with attached attributes for
-progress monitoring, and to aid with troubleshooting.
+Python Sentry SDK instance. Sentry specific logging is defined for stages during the workflow with relevant attributes
+attached to aid with troubleshooting.
 
 > [!TIP]
 > Sentry can optionally include more verbose standard [Logging](#logging) messages using the `level` logging integration
@@ -134,12 +134,17 @@ The workflow is triggered by calling the `packages.airnet_automation.workflow::r
 
 The workflow is intended to be called by the [Automation API](/docs/api.md#usage).
 
-> [!IMPORTANT]
-> A reference/temporary entrypoint is defined in the `packages.airnet_automation.entrypoint::main` function.
+<!-- pyml disable md028 -->
+> [!CAUTION]
+> This workflow does not support cancellation once triggered.
 
-```text
-% DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib" uv --directory packages/airnet-automation run python -m entrypoint
-```
+> [!IMPORTANT]
+> A reference/temporary manual entrypoint is also defined in `packages.airnet_automation.entrypoint::main`:
+>
+> ```text
+> % DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib" uv --directory packages/airnet-automation run python -m entrypoint
+> ```
+<!-- pyml enable md028 -->
 
 ## Setup
 

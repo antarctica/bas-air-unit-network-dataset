@@ -109,11 +109,9 @@ def parse_waypoints(logger: logging.Logger, fc: FeatureCollection, geom_precisio
     waypoints = []
 
     for feat in fc.features:
-        feat_id = feat.get("id", "-")
-        logger.info("Processing waypoint feature: %s", feat_id)
-
         feat.properties["identifier"] = feat.properties["id"]
         feat_id = feat.properties["identifier"]
+        logger.info("Processing waypoint feature: %s", feat_id)
 
         if feat.properties.get("id") == "SPOLE":
             # workaround Arc not returning a geometry near the pole
@@ -153,11 +151,9 @@ def parse_routes(logger: logging.Logger, fc: FeatureCollection, waypoints: list[
     routes = []
 
     for feat in fc.features:
-        feat_id = feat.get("id", "-")
-        logger.info("Processing route feature: %s", feat_id)
-
         feat.properties["identifier"] = feat.properties["id"]
         feat_id = feat.properties["identifier"]
+        logger.info("Processing route feature: %s", feat_id)
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always", UserWarning)
