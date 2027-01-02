@@ -1,6 +1,6 @@
 [project]
 name = "airnet"
-version = "0.8.0.dev2"
+version = "0.8.0.dev3"
 description = "A Python library to process routes and waypoints used by the British Antarctic Survey (BAS) Air Unit."
 readme = "README.md"
 license = "MIT"
