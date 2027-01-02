@@ -20,7 +20,7 @@ def _init_logging(config: Config) -> logging.Logger:
         dsn=config.SENTRY_DSN if config.ENABLE_FEATURE_SENTRY else "",
         release=config.VERSION,
         environment=config.SENTRY_ENVIRONMENT,
-        integrations=[LoggingIntegration(level=logging.WARNING, event_level=logging.ERROR)],
+        integrations=[LoggingIntegration(level=config.SENTRY_FORWARD_LOG_LEVEL)],
     )
 
     logging.basicConfig(

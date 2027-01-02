@@ -123,23 +123,16 @@ The workflow requires a Python standard logger to pass to coordinated clients.
 Python Sentry SDK instance. Sentry specific logging is defined for stages during the workflow with attached attributes for
 progress monitoring, and to aid with troubleshooting.
 
-<!-- pyml disable md028 -->
 > [!TIP]
-> Sentry can optionally include more verbose standard [Logging](#logging) messages using the `level` SDK option.
->
-> Sentry can optionally raise logging messages >= to a level as errors using the `event_level` SDK option (in addition
-> to any raised exceptions).
-
-> [!IMPORTANT]
-> Sentry error monitoring and logging is enabled when using the [Workflow Entrypoint](#workflow-entrypoint).
-<!-- pyml enable md028 -->
+> Sentry can optionally include more verbose standard [Logging](#logging) messages using the `level` logging integration
+> option.
 
 ## Usage
 
 The workflow is triggered by calling the `packages.airnet_automation.workflow::run` function, which requires a
 [Config](#config) object and various clients for acquiring, depositing and publishing data and catalogue records.
 
-### Workflow entrypoint
+The workflow is intended to be called by the [Automation API](/docs/api.md#usage).
 
 > [!IMPORTANT]
 > A reference/temporary entrypoint is defined in the `packages.airnet_automation.entrypoint::main` function.
@@ -176,7 +169,7 @@ Required config values can be provided as environment variables, or as a `.env` 
 
 <!-- pyml disable md028 -->
 > [!TIP]
-> See `packages/airnet-automation/.env.tpl` for a template and example of required variables.
+> See `packages/airnet-automation/resources/.env.tpl` for a template and example of required variables.
 
 > [!NOTE]
 > Workflow config options are distinct from config options required by core library tasks and can be combined in a

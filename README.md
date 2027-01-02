@@ -8,6 +8,7 @@ This project consists of:
 
 - a library to create outputs for a network of routes and waypoints in a variety of formats
 - a workflow to update a data catalogue record with deposited outputs created from source data using the library
+- an API to trigger this workflow, ultimately for by GIS applications such as ArcGIS Experience Builder
 
 <!-- pyml disable md028 -->
 > [!NOTE]
@@ -88,9 +89,14 @@ To install the core library via `uv` via a GitLab Python package index:
 % uv add airnet-automation --index-url="https://gitlab.data.bas.ac.uk/api/v4/projects/984/packages/pypi/simple"
 ```
 
+<!-- pyml disable md028 -->
 > [!TIP]
 > See the [Core Library](#core-library-installation) for configuring this index in a `pyproject.toml` file, replacing
 > `airnet = { index = "airnet" }` with `airnet-automation`.
+
+> [!TIP]
+> See the [API](/docs/api.md#deployment) documentation for deploying the automation API which uses this package.
+<!-- pyml enable md028 -->
 
 ## Usage
 
@@ -258,22 +264,20 @@ This library can be used within ArcGIS Pro via a Python notebook in `resources/a
 
 ### Automation usage
 
-The [E2E Workflow](/docs/workflow.md) is intended to be run as a geoprocessing service, triggered when source data
-changes.
+The [E2E Workflow](/docs/workflow.md) is intended to be accessed as an
+[ArcGIS Geoprocessing Service](/docs/api.md#arcgis-service) via an underlying HTTP API.
 
-> [!IMPORTANT]
-> This geoprocessing service has not been deployed yet and so this workflow must currently be run manually and locally.
-
-### Automation example
-
-See `packages.airnet_automation.entrypoint::main` for an [Example](/docs/workflow.md#workflow-entrypoint) of how the
-workflow can be called.
+> [!TIP]
+> This geoprocessing service is intended to be integrated within GIS applications, namely experience builder for
+> manually triggering the workflow when a source data editing session ends and new outputs are required.
 
 ## Implementation
 
 See [Data Model](/docs/data-model.md) and [Formats](/docs/formats.md) documentation for the core library.
 
 See [Workflow](/docs/workflow.md) documentation for the end-to-end (E2E) workflow.
+
+See [API](/docs/api.md) documentation for the HTTP and ArcGIS geoprocessing APIs wrapping the workflow.
 
 ## Developing
 

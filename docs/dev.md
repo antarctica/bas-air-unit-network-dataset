@@ -179,31 +179,31 @@ To update configured hooks:
 
 ## Testing
 
-Basic end-to-end tests for the core library (root package) are performed automatically in
-[Continuous Integration](#continuous-integration) to check a [Test Network](#test-network) can be generated:
+Basic tests for the [Core library](#core-library-tests) (root package), and the [Automation API](#automation-api-tests),
+are used to check guard against regressions in outputs and behaviour.
 
-```text
-% task test-outputs
-```
+They are run automatically in [Continuous Integration](#continuous-integration).
+
+### Core library tests
+
+Basic end-to-end tests check a [Test Network](#test-network) can be generated.
+
+> [!NOTE]
+> These tests are comprised of a set of Python scripts and do not use a test framework such as `pytest`.
+
+To run core tests manually, run these [Development Task](#development-tasks) from the root package:
+
+- `test-outputs` to generate outputs from the [Test Network](#test-network)
+- `test-compare` to compare outputs against reference outputs (in `tests/resources/test-network/reference-outputs/`)
 
 > [!TIP]
-> This command will display a command that needs to be run manually due to issues with subprocess used by `taskipy`
-> and dependencies needed for generating PDF outputs.
-
-Outputs can be verified against known good references held in `tests/resources/test-network/reference-outputs/`:
-
-```text
-% task test-compare
-```
-
-> [!TIP]
-> This command will display a command that needs to be run manually due to issues with subprocess used by `taskipy`
-> and dependencies needed for generating PDF outputs.
+> These tasks will display a command that needs to be run manually due to issues with subprocess used by `taskipy` and
+> dependencies needed for generating PDF outputs.
 
 PDF reports are checked using [`diff-pdf`](https://github.com/vslavik/diff-pdf) rather than by checksum as they are
-complex documents including dynamic timestamps and font subsets. CI uses `_ci.pdf` reference files; local comparisons
-use the unsuffixed references.
+complex documents including dynamic timestamps and font subsets.
 
+<!-- pyml disable md028 -->
 > [!TIP]
 > If PDF outputs are reported as different, run a visual comparison:
 >
@@ -211,7 +211,12 @@ use the unsuffixed references.
 > diff-pdf --output-diff=visual.pdf ref.pdf other.pdf
 > ```
 
-### Test network
+> [!NOTE]
+> [CI](#continuous-integration) uses `_ci.pdf` reference files to account for differences in font handling between
+> platforms.
+<!-- pyml enable md028 -->
+
+#### Test network
 
 A network consisting of 12 waypoints and 3 routes is used to test the core library (root package):
 
@@ -247,6 +252,23 @@ Where the reference PDF is updated:
 
 - capture the 'compare' artefacts from the failed job CI
 - extract the PDF and save it as an update reference file if correct
+
+### Automation API tests
+
+A set of basic API response [pytest](https://docs.pytest.org) tests are defined in `packages.airnet-automation.tests`.
+
+<!-- pyml disable md028 -->
+> [!WARNING]
+> These tests are not comprehensive, ignoring default Flask behaviour and using mocking to avoid calling the underlying
+> [Automation Workflow](workflow.md). They are intended to catch simple regressions such as endpoint URLs changing and
+> simulating errors.
+
+> [!TIP]
+> To run API tests manually, run the `test` [Development Task](#development-tasks) from the automation package.
+>
+> This task will display a command that needs to be run manually due to issues with subprocess used by `taskipy` and
+> dependencies needed for generating PDF outputs.
+<!-- pyml enable md028 -->
 
 ### Continuous Integration
 

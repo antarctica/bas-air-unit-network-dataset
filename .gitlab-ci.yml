@@ -43,14 +43,17 @@ image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   - uv sync --all-packages --all-groups --python "$PYTHON_VERSION"
   - uv run python --version
 
+.before_script_tests: &before_script_tests
+  - *before_script_python
+  - apt-get install -y --no-install-recommends diff-pdf-wx libxml2-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+
 ## Jobs
 
 test_root:
   stage: 🧪 test
   needs: []
   before_script:
-    - *before_script_python
-    - apt-get install -y --no-install-recommends diff-pdf-wx libxml2-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+    - *before_script_tests
   script:
     - uv run python tests/create_outputs.py
     - uv run python tests/compare_outputs.py
@@ -68,6 +71,31 @@ test_root:
         - 'src/**/*.j2'
         - 'tests/**/*.py'
         - 'tests/resources/test-network/**/*.*'
+        - 'pyproject.toml'
+        - 'uv.lock'
+        - '.gitlab-ci.yml'
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+test_automation:
+  stage: 🧪 test
+  needs: []
+  before_script:
+    - *before_script_tests
+  script:
+    - uv run pytest -c "$PKG_AUTO_PATH/pyproject.toml" "$PKG_AUTO_PATH/tests" -o junit_family=xunit2 --continue-on-collection-errors --junitxml=test-results.xml
+  artifacts:
+    when: always
+    reports:
+      junit: test-results.xml
+    paths:
+      - htmlcov
+    expire_in: 1 month
+  rules:
+    -
+      changes:
+        - 'packages/$PKG_AUTO/src/**/*.py'
+        - 'packages/$PKG_AUTO/tests/**/*.py'
+        - 'packages/$PKG_AUTO/pyproject.toml'
         - 'pyproject.toml'
         - 'uv.lock'
         - '.gitlab-ci.yml'
@@ -271,6 +299,9 @@ release:
       links:
         - name: README
           url: '$CI_PROJECT_URL/-/blob/$CI_COMMIT_TAG/README.md'
+          link_type: runbook
+        - name: Workflow API OpenAPI
+          url: '$CI_PROJECT_URL/-/blob/$CI_COMMIT_TAG/packages/airnet-automation/resources/api.openapi.yaml'
           link_type: runbook
         - name: AirNet Package
           url: '$CI_PROJECT_URL/-/packages/$(cat pkg_root_id.txt)'

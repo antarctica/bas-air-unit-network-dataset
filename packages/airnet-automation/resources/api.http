@@ -1,0 +1,27 @@
+// For JetBrains HTTP client
+
+###
+
+# index (unversioned)
+GET http://localhost:9000/
+Accept: application/json
+
+###
+
+# get health info
+GET http://localhost:9000/v1/-/health
+Accept: application/health+json
+
+###
+
+# check workflow lock status
+HEAD http://localhost:9000/v1/workflow/check
+Accept: application/json
+
+###
+
+# run workflow
+# @timeout 240
+POST http://localhost:9000/v1/workflow/run
+Accept: application/json
+Authorization: Basic api x

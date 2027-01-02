@@ -11,7 +11,9 @@ from jwskate import Jwk
 
 class Config:
     """
-    Application configuration using environment variables.
+    AirNet workflow configuration.
+
+    Using environment variables and/or a `.env` file.
 
     Properties are validated on access, see `validate()` for details and/or how to force checks.
     """
@@ -21,6 +23,7 @@ class Config:
         self._app_prefix = "AIRNET_"
         self._app_package = "airnet-automation"
         self._safe_value = "[**REDACTED**]"
+        self._disabled_value = "[**DISABLED**]"
 
         self._env = Env()
         if read_dotenv:
@@ -36,6 +39,8 @@ class Config:
             "SENTRY_DSN": self.SENTRY_DSN,
             "ENABLE_FEATURE_SENTRY": self.ENABLE_FEATURE_SENTRY,
             "SENTRY_ENVIRONMENT": self.SENTRY_ENVIRONMENT,
+            "SENTRY_FORWARD_LOG_LEVEL": self.SENTRY_FORWARD_LOG_LEVEL or self._disabled_value,
+            "SENTRY_FORWARD_LOG_LEVEL_NAME": self.SENTRY_FORWARD_LOG_LEVEL_NAME or "N/A",
             "DATA_SRC_LAYER_WAYPOINTS_ID": self.DATA_SRC_LAYER_WAYPOINTS_ID,
             "DATA_SRC_LAYER_ROUTES_ID": self.DATA_SRC_LAYER_ROUTES_ID,
             "DATA_TARGET_METADATA_RECORD_ID": self.DATA_TARGET_METADATA_RECORD_ID,
@@ -45,7 +50,7 @@ class Config:
             "ADMIN_METADATA_KEYS_ENCRYPTION_KEY_PRIVATE": self.ADMIN_METADATA_KEYS_ENCRYPTION_KEY_PRIVATE_SAFE,
             "ADMIN_METADATA_KEYS_SIGNING_KEY_PUBLIC": self.ADMIN_METADATA_KEYS.signing_public.to_json(compact=True),
             "ARCGIS_CLIENT_ID": self.ARCGIS_CLIENT_ID,
-            "ARCGIS_CLIENT_SECRET": self.ARCGIS_CLIENT_SECRET,
+            "ARCGIS_CLIENT_SECRET": self.ARCGIS_CLIENT_SECRET_SAFE,
             "FILE_DEPOSIT_TENANT_ID": self.FILE_DEPOSIT_TENANT_ID,
             "FILE_DEPOSIT_CLIENT_ID": self.FILE_DEPOSIT_CLIENT_ID,
             "FILE_DEPOSIT_CLIENT_SECRET": self.FILE_DEPOSIT_CLIENT_SECRET_SAFE,
@@ -54,7 +59,7 @@ class Config:
             "FILE_DEPOSIT_ACCESS_PROXY_URL": self.FILE_DEPOSIT_ACCESS_PROXY_URL,
             "FILE_SNAPSHOT_TENANT_ID": self.FILE_SNAPSHOT_TENANT_ID,
             "FILE_SNAPSHOT_CLIENT_ID": self.FILE_SNAPSHOT_CLIENT_ID,
-            "FILE_SNAPSHOT_CLIENT_SECRET": self.FILE_SNAPSHOT_CLIENT_SECRET,
+            "FILE_SNAPSHOT_CLIENT_SECRET": self.FILE_SNAPSHOT_CLIENT_SECRET_SAFE,
             "FILE_SNAPSHOT_SITE_ID": self.FILE_SNAPSHOT_SITE_ID,
             "FILE_SNAPSHOT_LIBRARY_NAME": self.FILE_SNAPSHOT_LIBRARY_NAME,
             "FILE_SNAPSHOT_BASE_PATH": self.FILE_SNAPSHOT_BASE_PATH,
@@ -113,13 +118,25 @@ class Config:
     def ENABLE_FEATURE_SENTRY(self) -> bool:
         """Controls whether Sentry monitoring is used."""
         with self._env.prefixed(self._app_prefix):
-            return self._env.bool("ENABLE_FEATURE_SENTRY", default=True)
+            return self._env.bool("ENABLE_FEATURE_SENTRY", default=False)
 
     @property
     def SENTRY_ENVIRONMENT(self) -> str:
         """Controls whether Sentry monitoring is used."""
         with self._env.prefixed(self._app_prefix):
             return self._env.str("SENTRY_ENVIRONMENT", default="development")
+
+    @property
+    def SENTRY_FORWARD_LOG_LEVEL(self) -> int | None:
+        """Optional level at which logs are forwarded to Sentry."""
+        with self._env.prefixed(self._app_prefix):
+            return self._env.log_level("SENTRY_FORWARD_LOG_LEVEL", default=None)
+
+    @property
+    def SENTRY_FORWARD_LOG_LEVEL_NAME(self) -> str | None:
+        """Sentry optional log forwarding level name."""
+        level = self.SENTRY_FORWARD_LOG_LEVEL
+        return logging.getLevelName(level) if level is not None else "None"
 
     @property
     def DATA_SRC_LAYER_WAYPOINTS_ID(self) -> str:
