@@ -21,6 +21,9 @@ def _init_logging(config: Config) -> logging.Logger:
         release=config.VERSION,
         environment=config.SENTRY_ENVIRONMENT,
         integrations=[LoggingIntegration(level=config.SENTRY_FORWARD_LOG_LEVEL)],
+        data_collection={"user_info": False},
+        traces_sample_rate=0,
+        profile_session_sample_rate=0,
     )
 
     logging.basicConfig(
@@ -31,13 +34,8 @@ def _init_logging(config: Config) -> logging.Logger:
     return logging.getLogger("app")
 
 
-def main() -> None:
-    """Entrypoint."""
-    config = Config()
-    config_lantern = LanternConfig()
-    logger = _init_logging(config)
-
-    logger.info("Initialising ...")
+def _startup(logger: logging.Logger, config: Config, config_lantern: LanternConfig) -> None:
+    """Initialise Sentry and validate configuration."""
     config.validate()
     config_lantern.validate()
     logger.info(config.dumps_safe())
@@ -50,6 +48,15 @@ def main() -> None:
         },
     )
 
+
+def main() -> None:
+    """Entrypoint."""
+    config = Config()
+    config_lantern = LanternConfig()
+    logger = _init_logging(config)
+
+    logger.info("Initialising ...")
+    _startup(logger=logger, config=config, config_lantern=config_lantern)
     arc_client, deposit_client, snapshot_client, catalogue = init_clients(
         logger=logger, config=config, config_lantern=config_lantern
     )

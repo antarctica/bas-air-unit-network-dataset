@@ -113,7 +113,7 @@ class SnapshotsClient(SharePointClient):
 
 class AirNetRecord(BaseRecord):
     """
-    Application metadata record.
+    Workflow catalogue record.
 
     Updates selected properties within an existing source record.
     """
@@ -248,74 +248,58 @@ class AirNetRecord(BaseRecord):
         sentry_sdk.logger.info("Published catalogue record", attributes=args_labelled)
 
 
-class Outputs:
+class Network:
     """
-    Application outputs.
+    Workflow network.
 
-    Generated outputs from source layers via AirNet library.
+    Constructs a network from routes and waypoints loaded from source ArcGIS feature layers.
     """
-
-    _snapshot_prefix: ClassVar[str] = "SNAPSHOT_"
 
     def __init__(
         self,
         logger: logging.Logger,
-        arcgis: ArcGisClient,
-        deposit_client: MagicResourceDistributionClient,
-        snapshot_client: SnapshotsClient,
-        admin_keys: AdministrationKeys,
-        deposit_groups_mapping: dict[str, list[str]],
+        arcgis_client: ArcGisClient,
         outputs_path: Path,
-        snapshots_path: Path,
-        source_record: RecordRevision,
         waypoints_item_id: str,
         routes_item_id: str,
     ) -> None:
         self._logger = logger
-        self._arcgis = arcgis
-        self._deposit_client = deposit_client
-        self._snapshot_client = snapshot_client
-        self._admin_keys = admin_keys
-        self._outputs_path = outputs_path
-        self._snapshots_path = snapshots_path
-        self._source_record = source_record
-        self._waypoints_layer_id = waypoints_item_id
-        self._routes_layer_id = routes_item_id
+        self._arcgis_client = arcgis_client
+        self.outputs_path = outputs_path
+        self.waypoints_layer_id = waypoints_item_id
+        self.routes_layer_id = routes_item_id
 
-        self._deposit_groups_mapping = deposit_groups_mapping
-        self._files_deposited: list[ArtefactSharePointFile] = []
-        self._file_context: dict[str, tuple[str, str]] = {}
-        self._network_waypoint_features: FeatureCollection = FeatureCollection([])
-        self._network_route_features: FeatureCollection = FeatureCollection([])
+        self.waypoint_features: FeatureCollection = FeatureCollection([])
+        self.route_features: FeatureCollection = FeatureCollection([])
 
     def _get_item_service(self, item: ArcGisItem) -> str:
         """Get service endpoint for an ArcGIS item."""
-        endpoint = self._arcgis.get_service_endpoint_for_item(item)
+        endpoint = self._arcgis_client.get_service_endpoint_for_item(item)
         if not endpoint:
             raise RuntimeError()
         return endpoint
 
     def _get_features(self, item_id: str) -> tuple[ArcGisItem, FeatureCollection]:
         """Get features from an ArcGIS feature layer with a standardised coordinate precision."""
-        item = self._arcgis.get_item(item_id)
+        item = self._arcgis_client.get_item(item_id)
         endpoint = self._get_item_service(item)
-        return item, self._arcgis.fetch_fs_layer_features_geojson(endpoint, precision=GEOM_PRECISION)
+        return item, self._arcgis_client.fetch_fs_layer_features_geojson(endpoint, precision=GEOM_PRECISION)
 
     def _get_layer_last_update(self, item: ArcGisItem) -> date:
         """Get last data update date for an ArcGIS item."""
         endpoint = self._get_item_service(item)
-        return self._arcgis.get_fs_layer_last_data_update(endpoint).date()
+        return self._arcgis_client.get_fs_layer_last_data_update(endpoint).date()
 
     def _load_network(self) -> BasAirUnitMainNetwork:
         """Load network from source layers."""
         self._logger.info("Fetching waypoint features ...")
-        waypoint_item, waypoint_features = self._get_features(self._waypoints_layer_id)
-        self._network_waypoint_features: FeatureCollection = waypoint_features
+        waypoint_item, waypoint_features = self._get_features(self.waypoints_layer_id)
+        self.waypoint_features: FeatureCollection = waypoint_features
         waypoints = parse_waypoints(logger=self._logger, fc=waypoint_features, geom_precision=GEOM_PRECISION)
 
         self._logger.info("Fetching route features ...")
-        _route_item, route_features = self._get_features(self._routes_layer_id)
-        self._network_route_features: FeatureCollection = route_features
+        _route_item, route_features = self._get_features(self.routes_layer_id)
+        self.route_features: FeatureCollection = route_features
         routes = parse_routes(logger=self._logger, fc=route_features, waypoints=waypoints)
 
         self._logger.info("Fetching when waypoint features where last updated ...")
@@ -324,22 +308,66 @@ class Outputs:
         network = BasAirUnitMainNetwork(
             logger=self._logger,
             update_at=last_update,
-            output_path=self._outputs_path,
+            output_path=self.outputs_path,
             waypoints=waypoints,
             routes=routes,
         )
         self._logger.info("Loaded network: %s", network)
         return network
 
+    @cached_property
+    def network(self) -> BasAirUnitMainNetwork:
+        """
+        Constructed network.
+
+        Cached to prevent repeated lookups against AGOL source layers.
+        """
+        return self._load_network()
+
+
+class Outputs:
+    """
+    Workflow outputs.
+
+    Generates and distributes outputs from a network.
+    """
+
+    _snapshot_prefix: ClassVar[str] = "SNAPSHOT_"
+
+    def __init__(
+        self,
+        logger: logging.Logger,
+        arcgis_client: ArcGisClient,
+        deposit_client: MagicResourceDistributionClient,
+        snapshot_client: SnapshotsClient,
+        admin_keys: AdministrationKeys,
+        deposit_groups_mapping: dict[str, list[str]],
+        network: Network,
+        snapshots_path: Path,
+        source_record: RecordRevision,
+    ) -> None:
+        self._logger = logger
+        self._arcgis_client = arcgis_client
+        self._deposit_client = deposit_client
+        self._snapshot_client = snapshot_client
+        self._admin_keys = admin_keys
+        self._network = network
+        self._snapshots_path = snapshots_path
+        self._source_record = source_record
+
+        self._deposit_groups_mapping = deposit_groups_mapping
+        self._files_deposited: list[ArtefactSharePointFile] = []
+        self._file_context: dict[str, tuple[str, str]] = {}
+
     def _get_deposit_artefacts(self, resource_id: str) -> list[ArtefactLocalFile]:
         """Generate artefacts for supported file types."""
         self._logger.info(
             "Searching for artefacts WITH recursion in: %s",
-            self._outputs_path.resolve(),
+            self._network.outputs_path.resolve(),
         )
         artefacts = []
 
-        for path in self._outputs_path.glob("**/*.*"):
+        for path in self._network.outputs_path.glob("**/*.*"):
             if path.is_file():
                 self._logger.info("Evaluating file: %s", path.resolve())
                 artefact = ArtefactLocalFile(resource_id=resource_id, artefact_path=path)
@@ -373,7 +401,7 @@ class Outputs:
             _title = f"{_label.capitalize()} ArcGIS Feature Layer"
             _description = f"Access authoritative {_label} as an ArcGIS feature layer"
 
-            _dist_opts = self._arcgis.get_artefact(
+            _dist_opts = self._arcgis_client.get_artefact(
                 item_ref=item_id, resource_id=source_record.file_identifier
             ).distribution_options
             _dist_opts[0].transfer_option.online_resource.title = _title
@@ -399,7 +427,7 @@ class Outputs:
         """
         date_str = f"_{network.revision_date_fmt}"
 
-        for path in self._outputs_path.glob("**/*.*"):
+        for path in self._network.outputs_path.glob("**/*.*"):
             # use file name without date prefix
             snap_path = self._snapshots_path / f"{self._snapshot_prefix}{path.name.replace(date_str, '')}"
             shutil.copy2(path, snap_path)
@@ -411,18 +439,9 @@ class Outputs:
         for artefact in artefacts:
             self._deposit_client.remove_artefact(artefact)
 
-    @cached_property
-    def network(self) -> BasAirUnitMainNetwork:
-        """
-        Constructed network.
-
-        Cached to prevent repeated lookups against AGOL source layers.
-        """
-        return self._load_network()
-
     def generate(self) -> None:
         """Generate travel network outputs using Air Unit network utility."""
-        network = self.network
+        network = self._network.network
         sentry_sdk.logger.info(
             "Network generated\n" + network.summary,
             attributes={
@@ -440,20 +459,20 @@ class Outputs:
         network.dump_waypoints_report_pdf()
         self._file_context = network.distribution_context
 
-        self._logger.info("Outputs generated to %s", self._outputs_path.resolve())
+        self._logger.info("Outputs generated to %s", network.output_path.resolve())
         sentry_sdk.logger.info(
             "Network outputs generated",
-            attributes={"network.output_names": [p.name for p in self._outputs_path.glob("**/*.*")]},
+            attributes={"network.output_names": [p.name for p in network.output_path.glob("**/*.*")]},
         )
         network.log_distribution_context()
 
     def snapshot(self) -> None:
         """Capture snapshots of the source network and generated outputs."""
         self._snapshots_path.mkdir(parents=True, exist_ok=True)
-        self._snapshot_artefacts(network=self.network)
+        self._snapshot_artefacts(network=self._network.network)
         for fc, name in [
-            (self._network_waypoint_features, "RAW_WAYPOINTS"),
-            (self._network_route_features, "RAW_ROUTES"),
+            (self._network.waypoint_features, "RAW_WAYPOINTS"),
+            (self._network.route_features, "RAW_ROUTES"),
         ]:
             self._snapshot_fc(fc=fc, name=name)
 
@@ -533,8 +552,8 @@ class Outputs:
         """Construct distribution options for generated outputs and source layers, in specific order."""
         _services = self._get_source_layer_dist_options(
             source_record=self._source_record,
-            waypoints_item_id=self._waypoints_layer_id,
-            routes_item_id=self._routes_layer_id,
+            waypoints_item_id=self._network.waypoints_layer_id,
+            routes_item_id=self._network.routes_layer_id,
         )
 
         _pdf = []
@@ -607,18 +626,24 @@ def run(
     )
     _sentry_log_record(record=source_record, msg="Fetched source catalogue record")
 
+    network = Network(
+        logger=logger,
+        arcgis_client=arc_client,
+        outputs_path=base_path.joinpath("outputs"),
+        waypoints_item_id=config.DATA_SRC_LAYER_WAYPOINTS_ID,
+        routes_item_id=config.DATA_SRC_LAYER_ROUTES_ID,
+    )
+
     outputs = Outputs(
         logger=logger,
-        arcgis=arc_client,
+        arcgis_client=arc_client,
         deposit_client=deposit_client,
         snapshot_client=snapshot_client,
         admin_keys=config.ADMIN_METADATA_KEYS,
+        network=network,
         deposit_groups_mapping=config.FILE_DEPOSIT_GROUPS_MAPPING,
-        outputs_path=base_path.joinpath("outputs"),
         snapshots_path=base_path.joinpath("snapshots"),
         source_record=source_record,
-        waypoints_item_id=config.DATA_SRC_LAYER_WAYPOINTS_ID,
-        routes_item_id=config.DATA_SRC_LAYER_ROUTES_ID,
     )
     logger.info("Generating outputs as file artefacts ...")
     outputs.generate()
